@@ -25,6 +25,11 @@ $session = $_GET['session'];
 $ping = $_GET['ping'];
 if(isset($ping) && !empty($session)){
     include_once('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
     $iphost = explode('!', $data[$session][1])[1];
     $host=explode(":",$iphost)[0];
     $port=explode(":",$iphost)[1];

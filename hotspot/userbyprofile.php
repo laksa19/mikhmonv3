@@ -38,7 +38,7 @@ if (!isset($_SESSION["mikhmon"])) {
         <div class="box bmh-75 box-bordered <?= $color[rand(1, 11)]; ?>">
           <div class="box-group">
             <div class="box-group-icon">
-              <a title='Open User by profile <?= $pname; ?>'  href='./?hotspot=users&profile=all&session=<?= $session; ?>'>
+              <a title='Open User by profile <?= h($pname); ?>'  href='./?hotspot=users&profile=all&session=<?= $session; ?>'>
               <i class="fa fa-ticket"></i></a>
             </div>
               <div class="box-group-area">
@@ -52,7 +52,7 @@ if (!isset($_SESSION["mikhmon"])) {
                 ?></h3>
 
               <a title="Open User by profile all" href="./?hotspot=users&profile=all&session=<?= $session; ?>"><i class="fa fa-external-link"></i> <?= $_open ?></a>&nbsp;
-              <a title="Generate User by profile <?= $pname; ?>" href="./?hotspot-user=generate&session=<?= $session; ?>"><i class="fa fa-users"></i> <?= $_generate ?></a>&nbsp;
+              <a title="Generate User by profile <?= h($pname); ?>" href="./?hotspot-user=generate&session=<?= $session; ?>"><i class="fa fa-users"></i> <?= $_generate ?></a>&nbsp;
               </div>
             </div>
             
@@ -70,11 +70,11 @@ for ($i = 0; $i < $TotalReg; $i++) {
         <div class="box bmh-75 box-bordered <?= $color[rand(1, 11)]; ?>">
           <div class="box-group">
             <div class="box-group-icon">
-              <a title='Open User by profile <?= $pname; ?>'  href='./?hotspot=users&profile=<?= $pname; ?>&session=<?= $session; ?>'>
+              <a title='Open User by profile <?= h($pname); ?>'  href='./?hotspot=users&profile=<?= rawurlencode($pname); ?>&session=<?= rawurlencode($session); ?>'>
             	<i class="fa fa-ticket"></i></a>
             </div>
               <div class="box-group-area">
-                <h3 >Profile : <?= $pname; ?><br>
+                <h3 >Profile : <?= h($pname); ?><br>
                 <?php	$countuser = $API->comm("/ip/hotspot/user/print", array("count-only" => "", "?profile" => "$pname", ));
                 if ($countuser < 2) {
                   echo $countuser . " Item";
@@ -83,8 +83,8 @@ for ($i = 0; $i < $TotalReg; $i++) {
                 }
                 ?></h3>
 
-              <a title="Open User by profile <?= $pname; ?>" href="./?hotspot=users&profile=<?= $pname; ?>&session=<?= $session; ?>"><i class="fa fa-external-link"></i> <?= $_open ?></a>&nbsp;
-              <a title="Generate User by profile <?= $pname; ?>" href="./?hotspot-user=generate&genprof=<?= $pname; ?>&session=<?= $session; ?>"><i class="fa fa-users"></i> <?= $_generate ?></a>&nbsp;
+              <a title="Open User by profile <?= h($pname); ?>" href="./?hotspot=users&profile=<?= rawurlencode($pname); ?>&session=<?= rawurlencode($session); ?>"><i class="fa fa-external-link"></i> <?= $_open ?></a>&nbsp;
+              <a title="Generate User by profile <?= h($pname); ?>" href="./?hotspot-user=generate&genprof=<?= rawurlencode($pname); ?>&session=<?= rawurlencode($session); ?>"><i class="fa fa-users"></i> <?= $_generate ?></a>&nbsp;
               </div>
             </div>
             

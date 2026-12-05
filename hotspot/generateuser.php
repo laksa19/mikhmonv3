@@ -102,6 +102,8 @@ date_default_timezone_set($_SESSION['timezone']);
 		$handle = fopen($temp, 'w') or die('Cannot open file:  ' . $temp);
 		$data = $gen;
 		fwrite($handle, $data);
+		fclose($handle);
+		if (function_exists('php_file_written')) { php_file_written($temp); }
 
 		$a = array("1" => "", "", 1, 2, 2, 3, 3, 4);
 
@@ -222,6 +224,14 @@ date_default_timezone_set($_SESSION['timezone']);
 			}
 		}
 
+
+		// Trigger notification
+		include_once __DIR__ . '/../lib/notification.php';
+		if ($qty < 2) {
+			notify_user_created($u[1], $profile);
+		} else {
+			notify_all('VOUCHERS_GENERATED', "✅ Generated *{$qty}* new voucher users:\nProfile: *{$profile}*\nComment/Prefix: *{$commt}*");
+		}
 
 		if ($qty < 2) {
 			echo "<script>window.location='./?hotspot-user=" . $u[1] . "&session=" . $session . "'</script>";
@@ -384,7 +394,7 @@ date_default_timezone_set($_SESSION['timezone']);
 			}
 			$TotalReg = count($getprofile);
 			for ($i = 0; $i < $TotalReg; $i++) {
-				echo "<option>" . $getprofile[$i]['name'] . "</option>";
+				echo "<option>" . h($getprofile[$i]['name']) . "</option>";
 			}
 			?>
 			</select>
@@ -438,10 +448,10 @@ date_default_timezone_set($_SESSION['timezone']);
   	<td><?= $_date ?></td><td><?= $udate ?></td>
   </tr>
   <tr>
-  	<td><?= $_profile ?></td><td><?= $uprofile ?></td>
+  	<td><?= $_profile ?></td><td><?= h($uprofile) ?></td>
   </tr>
   <tr>
-  	<td><?= $_validity ?></td><td><?= $uvalid ?></td>
+  	<td><?= $_validity ?></td><td><?= h($uvalid) ?></td>
   <tr>
   	<td><?= $_time_limit ?></td><td><?= $utlimit ?></td>
   </tr>
@@ -449,13 +459,13 @@ date_default_timezone_set($_SESSION['timezone']);
   	<td><?= $_data_limit ?></td><td><?= $udlimit ?></td>
   </tr>
   <tr>
-  	<td><?= $_price ?></td><td><?= $uprice ?></td>
+  	<td><?= $_price ?></td><td><?= h($uprice) ?></td>
   </tr>
   <tr>
   	<td><?= $_selling_price ?></td><td><?= $suprice ?></td>
   </tr>
   <tr>
-  	<td><?= $_lock_user ?></td><td><?= $ulock ?></td>
+  	<td><?= $_lock_user ?></td><td><?= h($ulock) ?></td>
   </tr>
   <tr>
     <td colspan="2">

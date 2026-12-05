@@ -66,6 +66,10 @@ if (!isset($_SESSION["mikhmon"])) {
       }
       $uploadOk = 0;
     }
+// Session name must be safe because it becomes part of the file name
+    if (!is_valid_session_name($session) || !is_uploaded_file($_FILES["UploadLogo"]["tmp_name"]) || $check === false || $check[2] !== IMAGETYPE_PNG) {
+      $uploadOk = 0;
+    }
 // Check if $uploadOk is set to 0 by an error
     if ($uploadOk == 0) {
       if ($currency == in_array($currency, $cekindo['indo'])) {
@@ -143,7 +147,7 @@ if (!isset($_SESSION["mikhmon"])) {
               
               <tr>
                 <td><a href="javascript:window.open('./img/<?= $file; ?>','_blank','width=300,height=300')"><img height="30px" src="./img/<?= $file; ?>" title="Open <?= $file; ?>"></a><br><span><?= $file; ?></span></td>
-                <td><a class="btn bg-danger" href="javascript:void(0)" onclick="if(confirm('Sure to delete <?= $file; ?> ?')){window.location='./admin.php?id=remove-logo&logo=<?= $file; ?>&session=<?= $session ?>'}else{}"><i class="fa fa-trash"></i> <?= $_delete ?></a>
+                <td><a class="btn bg-danger" href="javascript:void(0)" onclick="if(confirm('Sure to delete <?= $file; ?> ?')){window.location='./admin.php?id=remove-logo&logo=<?= rawurlencode($file); ?>&session=<?= rawurlencode($session) ?>&csrf_token=<?= csrf_generate_token(); ?>'}else{}"><i class="fa fa-trash"></i> <?= $_delete ?></a>
                 </td>
               </tr>
               
@@ -162,4 +166,4 @@ if (!isset($_SESSION["mikhmon"])) {
   </div>
 </div>
 </div>
-</div>
+</div>

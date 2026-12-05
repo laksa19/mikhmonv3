@@ -28,6 +28,11 @@ if (!isset($_SESSION["mikhmon"])) {
 
 // load config
 	include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
 	include('../include/readcfg.php');
 	
 // lang
@@ -114,17 +119,17 @@ for ($i = 0; $i < $TotalReg; $i++) {
 	$comment = $hotspotactive['comment'];
 	$uriprocess = "'./?remove-user-active=" . $id . "&session=" . $session . "'";
 	echo "<tr>";
-	echo "<td style='text-align:center;'><span class='pointer'  title='Remove " . $user . "' onclick=loadpage(".$uriprocess.")><i class='fa fa-minus-square text-danger'></i></span></td>";
+	echo "<td style='text-align:center;'><span class='pointer'  title='Remove " . h($user) . "' onclick=loadpage(".$uriprocess.")><i class='fa fa-minus-square text-danger'></i></span></td>";
 	echo "<td><a  title='filter " . $server . "' href='./?hotspot=active&server=" . $server . "&session=" . $session . "'><i class='fa fa-server'></i> " . $server . "</a></td>";
-	echo "<td><a title='Open User " . $user . "' href=./?hotspot-user=" . $user . "&session=" . $session . "><i class='fa fa-edit'></i> " . $user . "</a></td>";
-	echo "<td>" . $address . "</td>";
-	echo "<td>" . $mac . "</td>";
-	echo "<td style='text-align:right;'>" . $uptime . "</td>";
-	echo "<td style='text-align:right;'>" . $bytesi . "</td>";
-	echo "<td style='text-align:right;'>" . $byteso . "</td>";
-	echo "<td style='text-align:right;'>" . $usesstime . "</td>";
-	echo "<td>" . $loginby . "</td>";
-	echo "<td>" . $comment . "</td>";
+	echo "<td><a title='Open User " . h($user) . "' href='./?hotspot-user=" . h(rawurlencode($user)) . "&session=" . h(rawurlencode($session)) . "'><i class='fa fa-edit'></i> " . h($user) . "</a></td>";
+	echo "<td>" . h($address) . "</td>";
+	echo "<td>" . h($mac) . "</td>";
+	echo "<td style='text-align:right;'>" . h($uptime) . "</td>";
+	echo "<td style='text-align:right;'>" . h($bytesi) . "</td>";
+	echo "<td style='text-align:right;'>" . h($byteso) . "</td>";
+	echo "<td style='text-align:right;'>" . h($usesstime) . "</td>";
+	echo "<td>" . h($loginby) . "</td>";
+	echo "<td>" . h($comment) . "</td>";
 	echo "</tr>";
 }
 ?>

@@ -234,12 +234,12 @@ $getquickprint = $API->comm("/system/script/print", array("?.id" => "$qpid"));
     <td class="align-middle"><?= $_profile ?></td><td>
 			<select class="form-control " onchange="GetVP();" id="uprof" name="profile" required="1">
 				<?php if (isset($qpid)) {
-				echo "<option>" . $profile . "</option>";
+				echo "<option>" . h($profile) . "</option>";
 			} else {
 			}
 			$TotalReg = count($getprofile);
 			for ($i = 0; $i < $TotalReg; $i++) {
-				echo "<option>" . $getprofile[$i]['name'] . "</option>";
+				echo "<option>" . h($getprofile[$i]['name']) . "</option>";
 			}
 			?>
 			</select>
@@ -336,7 +336,7 @@ for ($i = 0; $i < $TotalReg; $i++) {
 }
 ?>
 <tr>
-<td><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete (<?= $package; ?>)?')){loadpage('./?hotspot=list-quick-print&remove&qpid=<?= $qpid; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $package; ?>'></i>&nbsp</td>	
+<td><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete (<?= js_str($package); ?>)?')){loadpage('./?hotspot=list-quick-print&remove&qpid=<?= rawurlencode($qpid); ?>&session=<?= rawurlencode($session); ?>')}else{}" title='Remove <?= h($package); ?>'></i>&nbsp</td>	
 <td><a title="Edit <?= $_package.' '. $package; ?>" href="./?hotspot=list-quick-print&qpid=<?= $qpid; ?>&session=<?= $session; ?>"><i class="fa fa-edit"></i> <?= $package; ?></a></td>
 <td><?= $server ?></td>
 <td><?= $usermode ?></td>

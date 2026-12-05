@@ -25,6 +25,14 @@ require('../lib/routeros_api.class.php');
 include('../lib/formatbytesbites.php');
 include('../include/config.php');
 
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
+// connection settings incl. API mode (binary/REST), port and SSL
+include(__DIR__ . '/../include/readcfg.php');
+require_once(__DIR__ . '/../lib/mikdate.php');
+
 // theme  
 include('../include/theme.php');
 
@@ -53,7 +61,7 @@ if ($currency == in_array($currency, $cekindo['indo'])) {
 <!DOCTYPE html>
 <html>
 <head>
-<title><?= $title[0] . " " . $hotspotname; ?></title>
+<title><?= h($title[0] . " " . $hotspotname); ?></title>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta http-equiv="pragma" content="no-cache" />
 <meta name="viewport" content="width=device-width; initial-scale=1.0; maximum-scale=1.0;"/>
@@ -71,7 +79,7 @@ function goBack() {
 </head>
 <body >
 <div class="login-box" style="padding-top: 10px;">
-<h3 class="text-center">Status Voucher<br><?= $hotspotname; ?></h3>
+<h3 class="text-center">Status Voucher<br><?= h($hotspotname); ?></h3>
 <p class="text-center" id="date1"><?= $title[11] . " : " . date("d-m-Y") . "<br>"; ?></p>
 <form autocomplete="off"class="form" method="post" action="">
 	<div class="input-group">
@@ -119,12 +127,12 @@ if (isset($_POST['nama'])) {
 
 	}
   
-	if ($user == "" || (substr($exp,3,1) != "/" && substr($exp,6,1) != "/")) {
-		echo "<h3 class='text-center'>User <i style='color:#008CCA;'>$name</i> $title[9]</h3>";
+	if ($user == "" || !mik_is_exp_format($exp)) {
+		echo "<h3 class='text-center'>User <i style='color:#008CCA;'>" . h($name) . "</i> $title[9]</h3>";
 	} elseif ($limitup == "1s" || $uptime == $limitup || $getbyteo == $limitbyte) {
-		echo "<h3 class='text-center'>User <i style='color:#008CCA;'>$name</i> $title[10]</h3>";
+		echo "<h3 class='text-center'>User <i style='color:#008CCA;'>" . h($name) . "</i> $title[10]</h3>";
 	}
-	if ($user == "" || (substr($exp,3,1) != "/" && substr($exp,6,1) != "/")) {
+	if ($user == "" || !mik_is_exp_format($exp)) {
 	} else {
 		?>
 <section>
@@ -141,19 +149,19 @@ if (isset($_POST['nama'])) {
 	echo "<table class='table table-bordered table-hover text-nowrap'>";
 	echo "	<tr>";
 	echo "		<td >$title[1]</td>";
-	echo "		<td > $user</td>";
+	echo "		<td > " . h($user) . "</td>";
 	echo "	</tr>";
 	echo "	<tr>";
 	echo "		<td >$title[2]</td>";
-	echo "		<td > $profile</td>";
+	echo "		<td > " . h($profile) . "</td>";
 	echo "	</tr>";
 	echo "	<tr>";
 	echo "		<td >$title[3]</td>";
-	echo "		<td > $uptime</td>";
+	echo "		<td > " . h($uptime) . "</td>";
 	echo "	</tr>";
 	echo "	<tr>";
 	echo "		<td >$title[4]</td>";
-	echo "		<td > $bytetot</td>";
+	echo "		<td > " . h($bytetot) . "</td>";
 	echo "	</tr>";
 	if ($limitup == "1s" || $uptime == $limitup || $getbyteo == $limitbyte) {
 		echo "	<tr>";
@@ -165,15 +173,15 @@ if (isset($_POST['nama'])) {
 	} else {
 		echo "	<tr>";
 		echo "		<td >$title[5]</td>";
-		echo "		<td > $dataleft</td>";
+		echo "		<td > " . h($dataleft) . "</td>";
 		echo "	</tr>";
 		echo "	<tr>";
 		echo "		<td >$title[6]</td>";
-		echo "		<td >$getvalid</td>";
+		echo "		<td > " . h($getvalid) . "</td>";
 		echo "	</tr>";
 				echo "	<tr>";
 		echo "		<td >$title[8]</td>";
-		echo "		<td >$exp</td>";
+		echo "		<td > " . h($exp) . "</td>";
 		echo "	</tr>";
 		echo "	<tr>";
 		echo "		<td >Status</td>";

@@ -81,23 +81,23 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
 	echo "<tr>";
 	?>
-  	<td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete scheduler (<?= $name; ?>)?')){loadpage('./?remove-scheduler=<?= $id; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $name; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+  	<td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete scheduler (<?= js_str($name); ?>)?')){loadpage('./?remove-scheduler=<?= rawurlencode($id); ?>&session=<?= rawurlencode($session); ?>')}else{}" title='Remove <?= h($name); ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
   	<?php
 
 		if ($disabled == "true") {
 			$uriprocess = "'./?enable-scheduler=" . $id . "&session=" . $session . "'";
-			echo "<span class='text-warning pointer' title='Enable Scheduler " . $name . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-lock '></i></span></td>";
+			echo "<span class='text-warning pointer' title='Enable Scheduler " . h($name) . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-lock '></i></span></td>";
 		} else {
 			$uriprocess = "'./?disable-scheduler=" . $id . "&session=" . $session . "'";
-			echo "<span  class='pointer' title='Disable Scheduler " . $name . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-unlock '></i></span></td>";
+			echo "<span  class='pointer' title='Disable Scheduler " . h($name) . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-unlock '></i></span></td>";
 		}
-		echo "<td>" . $name . "</td>";
-		echo "<td>" . $startd . "</td>";
-		echo "<td>" . $startt . "</td>";
-		echo "<td>" . $interval . "</td>";
-		echo "<td>" . $nextrun . "</a></td>";
-		echo "<td>" . $runcount . "</a></td>";
-		echo "<td>" . $comment . "</a></td>";
+		echo "<td>" . h($name) . "</td>";
+		echo "<td>" . h($startd) . "</td>";
+		echo "<td>" . h($startt) . "</td>";
+		echo "<td>" . h($interval) . "</td>";
+		echo "<td>" . h($nextrun) . "</a></td>";
+		echo "<td>" . h($runcount) . "</a></td>";
+		echo "<td>" . h($comment) . "</a></td>";
 		echo "</tr>";
 	}
 	?>

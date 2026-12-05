@@ -33,6 +33,11 @@ include('../lang/'.$langid.'.php');
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
   include('../include/readcfg.php');
 
 // routeros api

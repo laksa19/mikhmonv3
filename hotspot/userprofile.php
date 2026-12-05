@@ -93,14 +93,14 @@ for ($i = 0; $i < $TotalReg; $i++) {
 	if(empty($pmon) || $chkpmon == "true"){$moncolor = "text-orange";}else{$moncolor = "text-green";}
 	echo "<tr>";
 	?>
-  <td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete profile (<?= $pname; ?>)?')){loadpage('./?remove-user-profile=<?= $pid; ?>&pname=<?= $pname ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $pname; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+  <td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete profile (<?= js_str($pname); ?>)?')){loadpage('./?remove-user-profile=<?= rawurlencode($pid); ?>&pname=<?= rawurlencode($pname) ?>&session=<?= rawurlencode($session); ?>')}else{}" title='Remove <?= h($pname); ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
   <?php
-	echo "<a title='Open User by profile " . $pname . "'  href='./?hotspot=users&profile=" . $pname . "&session=" . $session . "'><i class='fa fa-users'></i></a></td>";
-	echo "<td><a title='Open User Profile " . $pname . "' href='./?user-profile=" . $pid . "&session=" . $session . "'><i class='fa fa-edit'></i> <i class='fa fa-ci fa-circle ".$moncolor."'></i> $pname</a></td>";
+	echo "<a title='Open User by profile " . h($pname) . "'  href='./?hotspot=users&profile=" . rawurlencode($pname) . "&session=" . rawurlencode($session) . "'><i class='fa fa-users'></i></a></td>";
+	echo "<td><a title='Open User Profile " . h($pname) . "' href='./?user-profile=" . rawurlencode($pid) . "&session=" . rawurlencode($session) . "'><i class='fa fa-edit'></i> <i class='fa fa-ci fa-circle ".$moncolor."'></i> " . h($pname) . "</a></td>";
 //$profiledetalis = $ARRAY[$i];echo "<td>" . $profiledetalis['name'];echo "</td>";
-	echo "<td>" . $psharedu;
+	echo "<td>" . h($psharedu);
 	echo "</td>";
-	echo "<td>" . $pratelimit;
+	echo "<td>" . h($pratelimit);
 	echo "</td>";
 
 	echo "<td>";

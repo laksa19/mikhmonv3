@@ -18,6 +18,7 @@
 session_start();
 // hide all error
 error_reporting(0);
+require_once('./lib/security.php');
 
 ob_start("ob_gzhandler");
 
@@ -60,26 +61,59 @@ if ($_SESSION['theme'] == "") {
 
 // load config
 include_once('./include/headhtml.php');
+require_once('./lib/security.php');
+ensure_config_exists();
 include('./include/config.php');
 include('./include/readcfg.php');
+
+// CSRF: POST requests, actions in the query string, and destructive ids must come from this site
+protect_state_changing_request(array('router', 'ajax'));
+if (in_array($id, array('remove-session', 'remove-logo', 'reboot', 'shutdown'), true)) {
+  require_same_origin();
+}
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (isset($_GET['session']) && (!is_string($session) || ($session !== '' && (!isset($data[$session]) || $session === 'mikhmon')))) {
+  echo "<script>window.location='./admin.php?id=sessions'</script>";
+  exit;
+}
 
 include_once('./lib/routeros_api.class.php');
 include_once('./lib/formatbytesbites.php');
 ?>
     
 <?php
-if ($id == "login" || substr($url, -1) == "p") {
+if (!admin_password_is_set($passadm)) {
+  // Fresh install: no admin password yet -> first-run setup (no shell needed)
+  include_once('./include/setup.php');
+} elseif ($id == "login" || substr($url, -1) == "p") {
 
   if (isset($_POST['login'])) {
-    $user = $_POST['user'];
-    $pass = $_POST['pass'];
-    if ($user == $useradm && $pass == decrypt($passadm)) {
-      $_SESSION["mikhmon"] = $user;
-
-        echo "<script>window.location='./admin.php?id=sessions'</script>";
-    
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    if (!rate_limit_check($ip, 5, 300)) {
+      $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Too many login attempts. Please try again in 5 minutes.</div>';
     } else {
-      $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Invalid username or password.</div>';
+      csrf_verify();
+      $user = isset($_POST['user']) ? (string)$_POST['user'] : '';
+      $pass = isset($_POST['pass']) ? (string)$_POST['pass'] : '';
+      $check = admin_verify_password($pass, $passadm);
+      if (!admin_password_is_set($passadm)) {
+        write_audit_log('system', 'LOGIN_BLOCKED', 'Login refused: admin password is not set or cannot be decrypted.');
+        $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Password admin tidak dapat dibaca. Buka halaman ini di browser untuk setup ulang, atau jalankan <code>php tools/set-admin-password.php</code> di server.</div>';
+      } elseif ($useradm !== '' && $user !== '' && hash_equals($useradm, $user) && $check['ok']) {
+        session_regenerate_id(true);
+        harden_session_cookie(); // the regenerated cookie must keep HttpOnly/SameSite
+        rate_limit_reset($ip);
+        if ($check['rehash']) {
+          config_update_admin(null, admin_password_hash($pass));
+        }
+        $_SESSION["mikhmon"] = $user;
+        write_audit_log($user, 'LOGIN_SUCCESS', 'User logged in successfully.');
+        echo "<script>window.location='./admin.php?id=sessions'</script>";
+      } else {
+        write_audit_log('system', 'LOGIN_FAILURE', "Failed login attempt for user '" . preg_replace('/[^A-Za-z0-9._@-]/', '?', substr($user, 0, 64)) . "'");
+        $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Invalid username or password.</div>';
+      }
     }
   }
   
@@ -90,6 +124,21 @@ if ($id == "login" || substr($url, -1) == "p") {
 } elseif (substr($url, -1) == "/" || substr($url, -4) == ".php") {
   echo "<script>window.location='./admin.php?id=sessions'</script>";
 
+} elseif ($id == "noc") {
+  $_SESSION["connect"] = "";
+  include_once('./include/menu.php');
+  include_once('./dashboard/noc.php');
+} elseif ($id == "notif" && isset($_GET['ajax'])) {
+  // AJAX endpoints return JSON only: drop the page header already buffered above
+  while (ob_get_level() > 0) {
+    ob_end_clean();
+  }
+  include_once('./settings/notif_settings.php');
+  exit;
+} elseif ($id == "notif") {
+  $_SESSION["connect"] = "";
+  include_once('./include/menu.php');
+  include_once('./settings/notif_settings.php');
 } elseif ($id == "sessions") {
   $_SESSION["connect"] = "";
   include_once('./include/menu.php');
@@ -116,6 +165,8 @@ if ($id == "login" || substr($url, -1) == "p") {
 } elseif ($id == "connect"  && !empty($session)) {
   ini_set("max_execution_time",5);  
   include_once('./include/menu.php');
+  // explicit "Connect" always retries, even if the router was recently seen offline
+  unset($_SESSION['ros_offline']);
   $API = new RouterosAPI();
   $API->debug = false;
   if ($API->connect($iphost, $userhost, decrypt($passwdhost))){
@@ -143,16 +194,21 @@ if ($id == "login" || substr($url, -1) == "p") {
 } elseif ($id == "shutdown"  && !empty($session)) {
   include_once('./process/shutdown.php');
 } elseif ($id == "remove-session" && $session != "") {
+  csrf_verify_get();
   include_once('./include/menu.php');
-  $fc = file("./include/config.php" );
-  $f = fopen("./include/config.php", "w");
-  $q = "'";
-  $rem = '$data['.$q.$session.$q.']';
-  foreach ($fc as $line) {
-    if (!strstr($line, $rem))
-      fputs($f, $line);
+  if ($session !== 'mikhmon' && isset($data[$session])) {
+    $fc = file("./include/config.php");
+    $rem = "\$data['" . $session . "']";
+    $out = '';
+    foreach ($fc as $line) {
+      if (strncmp(ltrim($line), $rem, strlen($rem)) !== 0) {
+        $out .= $line;
+      }
+    }
+    file_put_contents("./include/config.php", $out, LOCK_EX);
+    php_file_written("./include/config.php");
+    write_audit_log($_SESSION['mikhmon'], 'REMOVE_SESSION', 'Removed router session: ' . preg_replace('/[^A-Za-z0-9._-]/', '?', $session));
   }
-  fclose($f);
   echo "<script>window.location='./admin.php?id=sessions'</script>";
 } elseif ($id == "about") {
   include_once('./include/menu.php');
@@ -163,11 +219,13 @@ if ($id == "login" || substr($url, -1) == "p") {
   session_destroy();
   echo "<script>window.location='./admin.php?id=login'</script>";
 } elseif ($id == "remove-logo" && $logo != ""  && !empty($session)) {
+  csrf_verify_get();
   include_once('./include/menu.php');
-  $logopath = "./img/";
-  $remlogo = $logopath . $logo;
-  unlink("$remlogo");
-  echo "<script>window.location='./admin.php?id=uplogo&session=" . $session . "'</script>";
+  $logo = basename((string)$logo);
+  if (preg_match('/^logo-[A-Za-z0-9._-]+\.png$/', $logo) && is_file("./img/" . $logo)) {
+    unlink("./img/" . $logo);
+  }
+  echo "<script>window.location='./admin.php?id=uplogo&session=" . rawurlencode($session) . "'</script>";
 } elseif ($id == "editor"  && !empty($session)) {
   include_once('./include/menu.php');
   include_once('./settings/vouchereditor.php');

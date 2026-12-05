@@ -90,13 +90,13 @@ for ($i = 0; $i < $TotalReg; $i++) {
 		echo "<b title='S - static'>S</b>";
 	}
 	echo "</td>";
-	echo "<td>" . $addr . "</td>";
-	echo "<td>" . $maca . "</td>";
-	echo "<td>" . $server . "</td>";
-	echo "<td>" . $aaddr . "</a></td>";
-	echo "<td>" . $amaca . "</td>";
-	echo "<td>" . $ahostname . "</td>";
-	echo "<td>" . $status . "</td>";
+	echo "<td>" . h($addr) . "</td>";
+	echo "<td>" . h($maca) . "</td>";
+	echo "<td>" . h($server) . "</td>";
+	echo "<td>" . h($aaddr) . "</a></td>";
+	echo "<td>" . h($amaca) . "</td>";
+	echo "<td>" . h($ahostname) . "</td>";
+	echo "<td>" . h($status) . "</td>";
 	echo "</tr>";
 }
 ?>

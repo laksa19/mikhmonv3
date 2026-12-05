@@ -27,9 +27,14 @@ $session = $_GET['session'];
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
   include('../include/readcfg.php');
 
-$idbl = $_GET['idbl'];
+$idbl = preg_replace('/[^A-Za-z0-9\/]/', '', (string)($_GET['idbl'] ?? ''));
 $thisM = substr($idbl,0,3);
 $thisY = substr($idbl,-4);
 

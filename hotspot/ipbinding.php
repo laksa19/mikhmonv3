@@ -94,11 +94,11 @@ for ($i = 0; $i < $TotalReg; $i++) {
 		} else {
 		}
 		echo "</td>";
-		echo "<td>" . $commt . "</td>";
-		echo "<td>" . $maca . "</td>";
-		echo "<td>" . $addr . "</a></td>";
-		echo "<td>" . $toaddr . "</td>";
-		echo "<td>" . $server . "</td>";
+		echo "<td>" . h($commt) . "</td>";
+		echo "<td>" . h($maca) . "</td>";
+		echo "<td>" . h($addr) . "</a></td>";
+		echo "<td>" . h($toaddr) . "</td>";
+		echo "<td>" . h($server) . "</td>";
 		echo "</tr>";
 	}
 	?>

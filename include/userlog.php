@@ -22,8 +22,8 @@ if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
 
-	$idhr = $_GET['idhr'];
-	$idbl = $_GET['idbl'];
+	$idhr = preg_replace('/[^A-Za-z0-9\/]/', '', (string)($_GET['idhr'] ?? ''));
+	$idbl = preg_replace('/[^A-Za-z0-9\/]/', '', (string)($_GET['idbl'] ?? ''));
 	$remdata = ($_POST['remdata']);
 
 
@@ -218,27 +218,27 @@ if (!isset($_SESSION["mikhmon"])) {
 				echo "<td>";
 				$getname = explode("-|-", $regtable['name']);
 				$tgl = $getname[0];
-				echo $tgl;
+				echo h($tgl);
 				echo "</td>";
 				echo "<td>";
 				$ltime = $getname[1];
-				echo $ltime;
+				echo h($ltime);
 				echo "</td>";
 				echo "<td>";
 				$username = $getname[2];
-				echo $username;
+				echo h($username);
 				echo "</td>";
 				echo "<td>";
 				$addr = $getname[4];
-				echo $addr;
+				echo h($addr);
 				echo "</td>";
 				echo "<td>";
 				$mac = $getname[5];
-				echo $mac;
+				echo h($mac);
 				echo "</td>";
 				echo "<td>";
 				$val = $getname[6];
-				echo $val;
+				echo h($val);
 				echo "</td>";
 				echo "</tr>";
 			}

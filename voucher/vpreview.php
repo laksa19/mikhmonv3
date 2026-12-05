@@ -30,6 +30,11 @@ if (!isset($_SESSION["mikhmon"])) {
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
   include('../include/readcfg.php');
 
   include('../lib/formatbytesbites.php');
@@ -95,7 +100,7 @@ if ($currency == in_array($currency, $cekindo['indo'])) {
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>Voucher-<?= $hotspotname . "-" . $getuprofile . "-" . $id; ?></title>
+		<title>Voucher-<?= h($hotspotname . "-" . $getuprofile . "-" . $id); ?></title>
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 		<meta http-equiv="pragma" content="no-cache" />
     <link rel="icon" href="../img/favicon.png" />

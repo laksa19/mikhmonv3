@@ -26,8 +26,8 @@ if (!isset($_SESSION["mikhmon"])) {
         $API = new RouterosAPI();
         $API->debug = false;
         if ($API->connect($iphost, $userhost, decrypt($passwdhost))) {
-            $API->write('/system/shutdown');
-            $API->read();
+            // comm() works for both binary and REST mode
+            $API->comm('/system/shutdown');
         }
         session_destroy();
         echo "<script>window.location='./admin.php?id=login'</script>";

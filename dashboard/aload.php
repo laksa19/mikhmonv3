@@ -31,6 +31,11 @@ include('../lang/'.$langid.'.php');
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
   include('../include/readcfg.php');
 
 // routeros api
@@ -247,20 +252,20 @@ include('../lang/'.$langid.'.php');
     $time = $log[$i]['time'];
     echo "<tr>";
     if (substr($log[$i]['message'], 0, 2) == "->") {
-      echo "<td>" . $time . "</td>";
+      echo "<td>" . h($time) . "</td>";
     //echo substr($mess[1], 0,2);
       echo "<td>";
       if (count($mess) > 6) {
-        echo $mess[1] . ":" . $mess[2] . ":" . $mess[3] . ":" . $mess[4] . ":" . $mess[5] . ":" . $mess[6];
+        echo h($mess[1] . ":" . $mess[2] . ":" . $mess[3] . ":" . $mess[4] . ":" . $mess[5] . ":" . $mess[6]);
       } else {
-        echo $mess[1];
+        echo h($mess[1]);
       }
       echo "</td>";
       echo "<td>";
       if (count($mess) > 6) {
-        echo str_replace("trying to", "", $mess[7] . " " . $mess[8] . " " . $mess[9] . " " . $mess[10]);
+        echo h(str_replace("trying to", "", $mess[7] . " " . $mess[8] . " " . $mess[9] . " " . $mess[10]));
       } else {
-        echo str_replace("trying to", "", $mess[2] . " " . $mess[3] . " " . $mess[4] . " " . $mess[5]);
+        echo h(str_replace("trying to", "", $mess[2] . " " . $mess[3] . " " . $mess[4] . " " . $mess[5]));
       }
       echo "</td>";
     } else {

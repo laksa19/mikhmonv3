@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3']
+    container:
+      image: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP extensions
+        run: php -m | grep -qi '^curl$' && php -m | grep -qi '^sodium$' && php -m | grep -qi '^openssl$'
+
+      - name: Lint (php -l)
+        run: |
+          status=0
+          for f in $(find . -name '*.php' -not -path './wa-gateway/node_modules/*' -not -path './.git/*'); do
+            php -l "$f" > /tmp/lint.txt 2>&1 || { cat /tmp/lint.txt; status=1; }
+          done
+          exit $status
+
+      - name: Tests (security helpers, REST + binary API clients, PPP, NOC/PPP cron)
+        run: php test/run.php
+
+  wa-gateway:
+    name: WA gateway syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check wa-gateway/index.js

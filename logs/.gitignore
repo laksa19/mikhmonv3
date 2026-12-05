@@ -1,0 +1,6 @@
+*.log
+*.txt
+results/
+# runtime state of NOC alerts / cron lock
+*.json
+*.lock

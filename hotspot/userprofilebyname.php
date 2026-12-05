@@ -160,7 +160,7 @@ if (!isset($_SESSION["mikhmon"])) {
       $onlogin = "";
     }
 
-    $bgservice = ':local dateint do={:local montharray ( "jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec" );:local days [ :pick $d 4 6 ];:local month [ :pick $d 0 3 ];:local year [ :pick $d 7 11 ];:local monthint ([ :find $montharray $month]);:local month ($monthint + 1);:if ( [len $month] = 1) do={:local zero ("0");:return [:tonum ("$year$zero$month$days")];} else={:return [:tonum ("$year$month$days")];}}; :local timeint do={ :local hours [ :pick $t 0 2 ]; :local minutes [ :pick $t 3 5 ]; :return ($hours * 60 + $minutes) ; }; :local date [ /system clock get date ]; :local time [ /system clock get time ]; :local today [$dateint d=$date] ; :local curtime [$timeint t=$time] ; :foreach i in [ /ip hotspot user find where profile="'.$name.'" ] do={ :local comment [ /ip hotspot user get $i comment]; :local name [ /ip hotspot user get $i name]; :local gettime [:pic $comment 12 20]; :if ([:pic $comment 3] = "/" and [:pic $comment 6] = "/") do={:local expd [$dateint d=$comment] ; :local expt [$timeint t=$gettime] ; :if (($expd < $today and $expt < $curtime) or ($expd < $today and $expt > $curtime) or ($expd = $today and $expt < $curtime)) do={ [ /ip hotspot user '.$mode.' $i ]; [ /ip hotspot active remove [find where user=$name] ];}}}';
+    $bgservice = ':local dateint do={:if ([:pick $d 4] = "-") do={:local y [ :pick $d 0 4 ];:local m [ :pick $d 5 7 ];:local dd [ :pick $d 8 10 ];:return [:tonum ("$y$m$dd")];} else={:local montharray ( "jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec" );:local days [ :pick $d 4 6 ];:local month [ :pick $d 0 3 ];:local year [ :pick $d 7 11 ];:local monthint ([ :find $montharray $month]);:local month ($monthint + 1);:if ( [len $month] = 1) do={:local zero ("0");:return [:tonum ("$year$zero$month$days")];} else={:return [:tonum ("$year$month$days")];}}}; :local timeint do={ :local hours [ :pick $t 0 2 ]; :local minutes [ :pick $t 3 5 ]; :return ($hours * 60 + $minutes) ; }; :local date [ /system clock get date ]; :local time [ /system clock get time ]; :local today [$dateint d=$date] ; :local curtime [$timeint t=$time] ; :foreach i in [ /ip hotspot user find where profile="'.$name.'" ] do={ :local comment [ /ip hotspot user get $i comment]; :local name [ /ip hotspot user get $i name]; :local isexp false; :local expd 0; :local expt 0; :if ([:pick $comment 3] = "/" and [:pick $comment 6] = "/") do={:set isexp true; :set expd [$dateint d=$comment]; :set expt [$timeint t=[:pick $comment 12 20]];}; :if ([:pick $comment 4] = "-" and [:pick $comment 7] = "-") do={:set isexp true; :set expd [$dateint d=$comment]; :set expt [$timeint t=[:pick $comment 11 19]];}; :if ($isexp) do={:if (($expd < $today) or ($expd = $today and $expt < $curtime)) do={ [ /ip hotspot user '.$mode.' $i ]; [ /ip hotspot active remove [find where user=$name] ];}}}';
     
 
     $API->comm("/ip/hotspot/user/profile/set", array(
@@ -218,28 +218,28 @@ if (!isset($_SESSION["mikhmon"])) {
   </div>
 <table class="table">
   <tr>
-    <td><?= $_name ?> <i class="fa fa-ci fa-circle <?= $moncolor ?>"></i></td><td><input class="form-control" type="text" onchange="remSpace();" autocomplete="off" name="name" value="<?= $pname; ?>" required="1" autofocus></td>
+    <td><?= $_name ?> <i class="fa fa-ci fa-circle <?= $moncolor ?>"></i></td><td><input class="form-control" type="text" onchange="remSpace();" autocomplete="off" name="name" value="<?= h($pname); ?>" required="1" autofocus></td>
   </tr>
   <tr>
     <td class="align-middle">Address Pool</td>
     <td>
     <select class="form-control " name="ppool">
-      <option><?= $ppool; ?></option>
+      <option><?= h($ppool); ?></option>
       <option>none</option>
         <?php $TotalReg = count($getpool);
         for ($i = 0; $i < $TotalReg; $i++) {
 
-          echo "<option>" . $getpool[$i]['name'] . "</option>";
+          echo "<option>" . h($getpool[$i]['name']) . "</option>";
         }
         ?>
     </select>
     </td>
   </tr>
   <tr>
-    <td>Shared Users</td><td><input class="form-control" type="text" size="4" autocomplete="off" name="sharedusers" value="<?= $psharedu; ?>" required="1"></td>
+    <td>Shared Users</td><td><input class="form-control" type="text" size="4" autocomplete="off" name="sharedusers" value="<?= h($psharedu); ?>" required="1"></td>
   </tr>
   <tr>
-    <td>Rate limit [up/down]</td><td><input class="form-control" type="text" name="ratelimit" autocomplete="off" value="<?= $pratelimit; ?>" placeholder="Example : 512k/1M" ></td>
+    <td>Rate limit [up/down]</td><td><input class="form-control" type="text" name="ratelimit" autocomplete="off" value="<?= h($pratelimit); ?>" placeholder="Example : 512k/1M" ></td>
   </tr>
   <tr>
     <td><?= $_expired_mode ?></td><td>
@@ -254,13 +254,13 @@ if (!isset($_SESSION["mikhmon"])) {
     </td>
   </tr>
   <tr id="validity" <?php if ($getexpmodet == "None") {echo 'style="display:none;"';}?>>
-    <td><?= $_validity ?></td><td><input class="form-control" type="text" id="validi" size="4" autocomplete="off" name="validity" value="<?= $getvalid; ?>" required="1"></td>
+    <td><?= $_validity ?></td><td><input class="form-control" type="text" id="validi" size="4" autocomplete="off" name="validity" value="<?= h($getvalid); ?>" required="1"></td>
   </tr>
   <tr>
-    <td><?= $_price." ". $currency; ?></td><td><input class="form-control" type="text" min="0" name="price" value="<?= $getprice; ?>" ></td>
+    <td><?= $_price." ". $currency; ?></td><td><input class="form-control" type="text" min="0" name="price" value="<?= h($getprice); ?>" ></td>
   </tr>
   <tr>
-    <td class="align-middle"><?= $_selling_price.' '.$currency; ?></td><td><input class="form-control" type="text" size="10" min="0" name="sprice" value="<?= $getsprice; ?>" ></td>
+    <td class="align-middle"><?= $_selling_price.' '.$currency; ?></td><td><input class="form-control" type="text" size="10" min="0" name="sprice" value="<?= h($getsprice); ?>" ></td>
   </tr>
   <tr>
     <td><?= $_lock_user ?></td><td>
@@ -275,12 +275,12 @@ if (!isset($_SESSION["mikhmon"])) {
     <td class="align-middle">Parent Queue</td>
     <td>
     <select class="form-control " name="parent">
-      <option><?= $sparent; ?></option>
+      <option><?= h($sparent); ?></option>
       <option>none</option>
         <?php $TotalReg = count($getallqueue);
         for ($i = 0; $i < $TotalReg; $i++) {
 
-          echo "<option>" . $getallqueue[$i]['name'] . "</option>";
+          echo "<option>" . h($getallqueue[$i]['name']) . "</option>";
         }
         ?>
     </select>

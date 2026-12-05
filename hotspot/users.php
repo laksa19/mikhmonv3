@@ -106,7 +106,7 @@ if (!isset($_SESSION["mikhmon"])) {
       <?php
       for ($i = 0; $i < $TotalReg2; $i++) {
         $profile = $getprofile[$i];
-        echo "<option value='./?hotspot=users&profile=" . $profile['name'] . "&session=" . $session . "'>" . $profile['name'] . "</option>";
+        echo "<option value='./?hotspot=users&profile=" . h(rawurlencode($profile['name'])) . "&session=" . h(rawurlencode($session)) . "'>" . h($profile['name']) . "</option>";
       }
       ?>
     </select>
@@ -218,38 +218,38 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
   echo "<tr>";
   ?>
-  <td style='text-align:center;'>  <i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete username (<?= $uname; ?>)?')){loadpage('./?remove-hotspot-user=<?= $uid; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $uname; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+  <td style='text-align:center;'>  <i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete username (<?= js_str($uname); ?>)?')){loadpage('./?remove-hotspot-user=<?= rawurlencode($uid); ?>&session=<?= rawurlencode($session); ?>')}else{}" title='Remove <?= h($uname); ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
   <?php
   if ($udisabled == "true") {
     $uriprocess = "'./?enable-hotspot-user=" . $uid . "&session=" . $session."'";
-    echo '<span class="text-warning pointer" title="Enable User ' . $uname . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-lock "></i></span></td>';
+    echo '<span class="text-warning pointer" title="Enable User ' . h($uname) . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-lock "></i></span></td>';
   } else {
     $uriprocess = "'./?disable-hotspot-user=" . $uid . "&session=" . $session."'";
-    echo '<span class="pointer" title="Disable User ' . $uname . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-unlock "></i></span></td>';
+    echo '<span class="pointer" title="Disable User ' . h($uname) . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-unlock "></i></span></td>';
   }
-  echo "<td>" . $userver . "</td>";
+  echo "<td>" . h($userver) . "</td>";
   if ($uname == $upass) {
     $usermode = "vc";
   } else {
     $usermode = "up";
   }
-  $popup = "javascript:window.open('./voucher/print.php?user=" . $usermode . "-" . $uname . "&qr=no&session=" . $session . "','_blank','width=320,height=550').print();";
-  $popupQR = "javascript:window.open('./voucher/print.php?user=" . $usermode . "-" . $uname . "&qr=yes&session=" . $session . "','_blank','width=320,height=550').print();";
-  echo "<td><a title='Open User " . $uname . "' href=./?hotspot-user=" . $uid . "&session=" . $session . "><i class='fa fa-edit'></i> " . $uname . " </a>";
-  echo '</td><td class"text-center"><a title="Print ' . $uname . '" href="' . $popup . '"><i class="fa fa-print"></i></a> &nbsp <a title="Print ' . $uname . '" href="' . $popupQR . '"><i class="fa fa-qrcode"></i> </a></td>';
-  echo "<td>" . $uprofile . "</td>";
-  echo "<td style=' text-align:left'>" . $umacadd . "</td>";
-  echo "<td style=' text-align:right'>" . $uuptime . "</td>";
-  echo "<td style=' text-align:right'>" . $ubytesi . "</td>";
-  echo "<td style=' text-align:right'>" . $ubyteso . "</td>";
+  $popup = "javascript:window.open('./voucher/print.php?user=" . rawurlencode($usermode . "-" . $uname) . "&qr=no&session=" . $session . "','_blank','width=320,height=550').print();";
+  $popupQR = "javascript:window.open('./voucher/print.php?user=" . rawurlencode($usermode . "-" . $uname) . "&qr=yes&session=" . $session . "','_blank','width=320,height=550').print();";
+  echo "<td><a title='Open User " . h($uname) . "' href='./?hotspot-user=" . h(rawurlencode($uid)) . "&session=" . h(rawurlencode($session)) . "'><i class='fa fa-edit'></i> " . h($uname) . " </a>";
+  echo '</td><td class"text-center"><a title="Print ' . h($uname) . '" href="' . $popup . '"><i class="fa fa-print"></i></a> &nbsp <a title="Print ' . h($uname) . '" href="' . $popupQR . '"><i class="fa fa-qrcode"></i> </a></td>';
+  echo "<td>" . h($uprofile) . "</td>";
+  echo "<td style=' text-align:left'>" . h($umacadd) . "</td>";
+  echo "<td style=' text-align:right'>" . h($uuptime) . "</td>";
+  echo "<td style=' text-align:right'>" . h($ubytesi) . "</td>";
+  echo "<td style=' text-align:right'>" . h($ubyteso) . "</td>";
   echo "<td>";
   if ($uname == "default-trial") {
   } else if (substr($ucomment,0,3) == "vc-" || substr($ucomment,0,3) == "up-") {
-    echo "<a href=./?hotspot=users&comment=" . $ucomment . "&session=" . $session . " title='Filter by " . $ucomment . "'><i class='fa fa-search'></i> ". $ucomment." ". $udatalimit ." ".$utimelimit . "</a>";
+    echo "<a href='./?hotspot=users&comment=" . h(rawurlencode($ucomment)) . "&session=" . h(rawurlencode($session)) . "' title='Filter by " . h($ucomment) . "'><i class='fa fa-search'></i> ". h($ucomment)." ". h($udatalimit) ." ".h($utimelimit) . "</a>";
   } else if ($utimelimit == ' expired') {
-    echo "<a href=./?hotspot=users&profile=all&exp=1&session=" . $session . " title='Filter by expired'><i class='fa fa-search'></i> " . $ucomment." ". $udatalimit ." ".$utimelimit . "</a>";
+    echo "<a href=./?hotspot=users&profile=all&exp=1&session=" . $session . " title='Filter by expired'><i class='fa fa-search'></i> " . h($ucomment)." ". h($udatalimit) ." ".h($utimelimit) . "</a>";
   }else{
-    echo $ucomment.' ';
+    echo h($ucomment).' ';
   }
   echo  "</td>";
 

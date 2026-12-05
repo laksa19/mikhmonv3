@@ -32,6 +32,11 @@ if (!isset($_SESSION["mikhmon"])) {
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
   include('../include/readcfg.php');
 
   include('../lib/formatbytesbites.php');

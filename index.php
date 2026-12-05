@@ -53,6 +53,15 @@ if (!isset($_SESSION["mikhmon"])) {
   include('./include/config.php');
   include('./include/readcfg.php');
 
+// session must be an existing router key (blocks reflected XSS via ?session=)
+  if (!is_string($session) || !isset($data[$session]) || $session === 'mikhmon') {
+    echo "<script>window.location='./admin.php?id=sessions'</script>";
+    exit;
+  }
+
+// CSRF: every POST and every GET action (remove-*, enable-*, ...) must come from this site
+  protect_state_changing_request(array('remove', 'mac'));
+
 // theme  
   include('./include/theme.php');
   include('./settings/settheme.php');
@@ -115,6 +124,8 @@ if (!isset($_SESSION["mikhmon"])) {
   $report = $_GET['report'];
   $removereport = $_GET['remove-report'];
   $minterface = $_GET['interface'];
+  $qos = $_GET['qos'];
+  $removequeue = $_GET['remove-queue'];
 
 
   $pagehotspot = array('users','hosts','ipbinding','cookies','log','dhcp-leases');
@@ -475,6 +486,11 @@ elseif ($ppp == "edit-profile") {
   }
 
 // ppp active connection
+  elseif ($ppp == "isolir") {
+    include_once('./ppp/isolir.php');
+  }
+
+// ppp active connection
   elseif ($ppp == "active") {
     include_once('./ppp/pppactive.php');
   }
@@ -496,14 +512,34 @@ elseif ($ppp == "edit-profile") {
 
     include_once('./process/pscheduler.php');
   }
+  // QoS simple queue manager
+  elseif ($qos == "queues") {
+    include_once('./qos/queues.php');
+  }
+  elseif ($qos == "add") {
+    include_once('./qos/addqueue.php');
+  }
+  elseif ($qos == "edit") {
+    include_once('./qos/queuebyname.php');
+  }
+  elseif ($removequeue != "") {
+    echo "<b class='cl-w'><i class='fa fa-circle-o-notch fa-spin' style='font-size:24px'></i> Processing...</b>";
+    include_once('./process/removequeue.php');
+  }
 
   ?>
 
 </div>
 </div>
 </div>
+<?php
+// Skip Highcharts when the resume report loads it itself, and for AJAX loads of action URLs
+// (loadpage() injects the whole page into #temp: a second copy throws Highcharts error #16)
+$isAjax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
+if ($report != "resume-report" && !$isAjax) { ?>
 <script src="./js/highcharts/highcharts.js"></script>
 <script src="./js/highcharts/themes/hc.<?= $theme; ?>.js"></script>
+<?php } ?>
 <script src="./js/mikhmon-ui.<?= $theme; ?>.min.js"></script>
 <script src="./js/mikhmon.js?t=<?= str_replace(" ","_",date("Y-m-d H:i:s")); ?>"></script>
 
@@ -585,7 +621,7 @@ $(document).ready(function(){
 });
 </script>";
 
-} elseif (in_array($hotspot, $pagehotspot) || in_array($ppp, $pageppp) || in_array($report, $pagereport) || $sys == "scheduler") {
+} elseif (in_array($hotspot, $pagehotspot) || in_array($ppp, $pageppp) || in_array($report, $pagereport) || $sys == "scheduler" || $qos != "") {
 echo '
 <script>
 $(document).ready(function(){

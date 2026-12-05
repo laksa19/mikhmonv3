@@ -115,7 +115,7 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
   echo '
   <tr>
-    <td>add name="' . $uname . '" password="' . $upass . '" profile="' . $uprofile . '" ' . $comment . ' ' . $timelimit . ' ' . $datalimit . '</td>
+    <td>add name="' . h($uname) . '" password="' . h($upass) . '" profile="' . h($uprofile) . '" ' . h($comment) . ' ' . h($timelimit) . ' ' . h($datalimit) . '</td>
   </tr>
 	';
 }
@@ -150,12 +150,12 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
     echo '
   <tr>
-    <td>' . $uname . '</td>
-    <td>' . $upass . '</td>
-    <td>' . $uprofile . '</td>
-    <td>' . $utimelimit . '</td>
-    <td>' . $udatalimit . '</td>
-    <td>' . $ucomment . '</td>
+    <td>' . h($uname) . '</td>
+    <td>' . h($upass) . '</td>
+    <td>' . h($uprofile) . '</td>
+    <td>' . h($utimelimit) . '</td>
+    <td>' . h($udatalimit) . '</td>
+    <td>' . h($ucomment) . '</td>
   </tr>
   ';
   }

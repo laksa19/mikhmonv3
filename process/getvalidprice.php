@@ -26,6 +26,13 @@ if (!isset($_SESSION["mikhmon"])) {
 
 // load config
   include('../include/config.php');
+
+// session must be an existing router key (blocks reflected XSS via ?session=)
+if (!is_string($session) || !isset($data[$session])) {
+  exit;
+}
+// connection settings incl. API mode (binary/REST), port and SSL
+include(__DIR__ . '/../include/readcfg.php');
   $iphost = explode('!', $data[$session][1])[1];
   $userhost = explode('@|@', $data[$session][2])[1];
   $passwdhost = explode('#|#', $data[$session][3])[1];

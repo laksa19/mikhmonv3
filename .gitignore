@@ -1,0 +1,49 @@
+# Logs, temporary files, dan file sensitif
+logs/*.log
+logs/*.txt
+
+# Upload files (user-uploaded content)
+img/logo*.png
+img/logo*.jpg
+img/logo*.gif
+img/logo*.jpeg
+img/logo*.webp
+
+# Voucher template user
+voucher/temp.php
+voucher/template.php
+voucher/template-small.php
+voucher/template-thermal.php
+
+# Config (berisi credential MikroTik — JANGAN di-commit)
+include/config.php
+
+# Security key (sodium encryption key — JANGAN di-commit, buat dari .key.php.example)
+include/.key.php
+
+# Notification config runtime (ditulis otomatis oleh UI, berisi token/key asli — JANGAN di-commit)
+include/notif_config.php
+
+# PPP module settings (written by ppp/isolir.php)
+include/ppp_config.php
+
+# Test results
+test/results/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PHP temporary / cache files
+*.cache
+
+# Backup config sebelum upgrade (lihat README)
+include/*.bak

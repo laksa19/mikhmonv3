@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,63 +16,63 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-// hide all error
-error_reporting(0);
-
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
 
   if ($id == "settings" && explode("-",$router)[0] == "new") {
-    $data = '$data';
-    $f = fopen('./include/config.php', 'a');
-    fwrite($f, "\n'$'data['".$router."'] = array ('1'=>'".$router."!','".$router."@|@','".$router."#|#','".$router."%','".$router."^','".$router."&Rp','".$router."*10','".$router."(1','".$router.")','".$router."=10','".$router."@!@disable');");
-    fclose($f);
-    $search = "'$'data";
-    $replace = (string)"$data";
-    $file = file("./include/config.php");
-    $content = file_get_contents("./include/config.php");
-    $newcontent = str_replace((string)$search, (string)$replace, "$content");
-    file_put_contents("./include/config.php", "$newcontent");
+    $configStore = $configStore ?? new ConfigStore();
+    $configStore->saveSession($router, [
+      'iphost' => '', 'userhost' => '', 'passwdhost' => '', 'hotspotname' => '',
+      'dnsname' => '', 'currency' => 'Rp', 'areload' => 10, 'iface' => '1',
+      'infolp' => '', 'idleto' => '10', 'livereport' => 'disable', 'sesname' => $router,
+    ]);
     echo "<script>window.location='./admin.php?id=settings&session=" . $router . "'</script>";
+    exit;
   }
 
   if (isset($_POST['save'])) {
-
-    $siphost = (preg_replace('/\s+/', '', $_POST['ipmik']));
-    $suserhost = ($_POST['usermik']);
-    $spasswdhost = encrypt($_POST['passmik']);
-    $shotspotname = str_replace("'","",$_POST['hotspotname']);
-    $sdnsname = ($_POST['dnsname']);
-    $scurrency = ($_POST['currency']);
-    $sreload = ($_POST['areload']);
-    if ($sreload < 10) {
-      $sreload = 10;
-    } else {
-      $sreload = $sreload;
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+      die('Invalid CSRF token.');
     }
-    $siface = ($_POST['iface']);
-    $sinfolp = implode(unpack("H*", $_POST['infolp']));
-    //$sinfolp = encrypt($_POST['infolp']);
-    //$sinfolp = ($_POST['infolp']);
-    $sidleto = ($_POST['idleto']);
+    $configStore = $configStore ?? new ConfigStore();
 
-    $sesname = (preg_replace('/\s+/', '-', $_POST['sessname']));
-    $slivereport = ($_POST['livereport']);
+    $siphost = (string) (preg_replace('/\s+/', '', (string) ($_POST['ipmik'] ?? '')));
+    $suserhost = (string) ($_POST['usermik'] ?? '');
+    $spasswdhost = encrypt((string) ($_POST['passmik'] ?? ''));
+    $shotspotname = str_replace("'", "", (string) ($_POST['hotspotname'] ?? ''));
+    $sdnsname = (string) ($_POST['dnsname'] ?? '');
+    $scurrency = (string) ($_POST['currency'] ?? 'Rp');
+    $sreload = (int) ($_POST['areload'] ?? 10);
+    if ($sreload < 10) { $sreload = 10; }
+    $siface = (string) ($_POST['iface'] ?? '1');
+    $sinfolp = implode('', unpack("H*", (string) ($_POST['infolp'] ?? '')) ?: []);
+    $sidleto = (string) ($_POST['idleto'] ?? '10');
+    $sesname = (string) (preg_replace('/\s+/', '-', (string) ($_POST['sessname'] ?? $session)));
+    $slivereport = (string) ($_POST['livereport'] ?? 'disable');
 
-    $search = array('1' => "$session!$iphost", "$session@|@$userhost", "$session#|#$passwdhost", "$session%$hotspotname", "$session^$dnsname", "$session&$currency", "$session*$areload", "$session($iface", "$session)$infolp", "$session=$idleto", "'$session'", "$session@!@$livereport");
-
-    $replace = array('1' => "$sesname!$siphost", "$sesname@|@$suserhost", "$sesname#|#$spasswdhost", "$sesname%$shotspotname", "$sesname^$sdnsname", "$sesname&$scurrency", "$sesname*$sreload", "$sesname($siface", "$sesname)$sinfolp", "$sesname=$sidleto", "'$sesname'", "$sesname@!@$slivereport");
-
-    for ($i = 1; $i < 15; $i++) {
-      $file = file("./include/config.php");
-      $content = file_get_contents("./include/config.php");
-      $newcontent = str_replace((string)$search[$i], (string)$replace[$i], "$content");
-      file_put_contents("./include/config.php", "$newcontent");
+    // If session name changed, rename.
+    if ($sesname !== $session) {
+      $configStore->renameSession($session, $sesname);
     }
+
+    $configStore->saveSession($sesname, [
+      'iphost'      => $siphost,
+      'userhost'    => $suserhost,
+      'passwdhost'  => $spasswdhost,
+      'hotspotname' => $shotspotname,
+      'dnsname'     => $sdnsname,
+      'currency'    => $scurrency,
+      'areload'     => $sreload,
+      'iface'       => $siface,
+      'infolp'      => $sinfolp,
+      'idleto'      => $sidleto,
+      'livereport'  => $slivereport,
+      'sesname'     => $sesname,
+    ]);
     $_SESSION["connect"] = "";
-    echo "<script>window.location='./admin.php?id=settings&session=" . $sesname . "'</script>";
+    echo "<script>window.location='./admin.php?id=settings&session=" . urlencode($sesname) . "'</script>";
+    exit;
   }
   if ($currency == "") {
     echo "<script>window.location='./admin.php?id=settings&session=" . $session . "'</script>";
@@ -96,7 +97,8 @@ if (!isset($_SESSION["mikhmon"])) {
   
 </script>
 
-<form autocomplete="off" method="post" action="" name="settings">  
+<form autocomplete="off" method="post" action="" name="settings">
+<?= csrf_field(); ?>  
 <div class="row">
 	<div class="col-12">
   		<div class="card" >
@@ -133,7 +135,7 @@ if (!isset($_SESSION["mikhmon"])) {
         	     <div class="card-body">
 				<table class="table table-sm">
 					<tr>
-	  					<td class="align-middle">IP MikroTik </td><td><input class="form-control" type="text" size="15" name="ipmik" title="IP MikroTik / IP Cloud MikroTik" value="<?= $iphost; ?>" required="1"/></td>
+	  					<td class="align-middle">IP MikroTik </td><td><input class="form-control" type="text" size="30" name="ipmik" title="IP MikroTik / IP Cloud MikroTik (host or host:port for remote gateways)" value="<?= e($iphost); ?>" required="1"/></td>
 					</tr>
 					<tr>
 						<td class="align-middle">Username  </td><td><input class="form-control" id="usermk" type="text" size="10" name="usermik" title="User MikroTik" value="<?= $userhost; ?>" required="1"/></td>
@@ -158,7 +160,7 @@ if (!isset($_SESSION["mikhmon"])) {
 									<input class="group-item group-item-md" type="submit" style="cursor: pointer;" name="save" value="Save"/>
 								</div>
 								<div class="input-group-4">	
-                  <span class="connect pointer group-item group-item-md pd-2p5 text-center align-middle" id="<?= $session; ?>&c=settings">Connect</span>
+                  <span class="connect pointer group-item group-item-md pd-2p5 text-center align-middle" id="<?= e($session); ?>&c=settings">Connect</span>
 								</div>
 								<div class="input-group-3">	
                   <span class="pointer group-item group-item-md pd-2p5 text-center align-middle" id="ping_test">Ping</span>
@@ -185,7 +187,7 @@ if (!isset($_SESSION["mikhmon"])) {
     <div class="card-body">    
 	<table class="table table-sm">
 	<tr>
-	<td class="align-middle"><?= $_hotspot_name ?>  </td><td><input class="form-control" type="text" size="15" maxlength="50" name="hotspotname" title="Hotspot Name" value="<?= $hotspotname; ?>" required="1"/></td>
+	<td class="align-middle"><?= $_hotspot_name ?>  </td><td><input class="form-control" type="text" size="15" maxlength="50" name="hotspotname" title="Hotspot Name" value="<?= e($hotspotname); ?>" required="1"/></td>
 	</tr>
 	<tr>
 	<td class="align-middle"><?= $_dns_name ?>  </td><td><input class="form-control" type="text" size="15" maxlength="500" name="dnsname" title="DNS Name [IP->Hotspot->Server Profiles->DNS Name]" value="<?= $dnsname; ?>" required="1"/></td>

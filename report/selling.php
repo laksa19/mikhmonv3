@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -33,8 +31,11 @@ if (!isset($_SESSION["mikhmon"])) {
 		$_SESSION['report'] = "";
 	}
 	$_SESSION['idbl'] = $idbl;
-	$remdata = ($_POST['remdata']);
-	$prefix = $_GET['prefix'];
+	$remdata = isset($_POST['remdata']) ? $_POST['remdata'] : null;
+	$prefix = isset($_GET['prefix']) ? $_GET['prefix'] : '';
+	if ($remdata !== null && !csrf_verify($_POST['_csrf'] ?? null)) {
+		die('Invalid CSRF token.');
+	}
 	
 
 	$gettimezone = $API->comm("/system/clock/print");
@@ -217,7 +218,7 @@ function number_format(number, decimals, dec_point, thousands_sep) {
 $(document).ready(function(){
   $("#openResume").click(function(){
     notify("Calculating data");
-    window.location = "./?report=resume-report&idbl=<?= $idbl;?>&session=<?= $session;?>"
+    window.location = "./?report=resume-report&idbl=<?= $idbl;?>&session=<?= e($session); ?>"
   });
 });
 </script>
@@ -235,7 +236,7 @@ $(document).ready(function(){
 		  <input id="filterTable" type="text" class="form-control" style="float:left; margin-top: 6px; max-width: 150px;" placeholder="<?= $_search ?>">&nbsp;
 		  <button name="help" class="btn bg-primary" onclick="location.href='#help';" title="Help"><i class="fa fa-question"></i> <?= $_help ?></button>
 		  <button class="btn bg-primary" onclick="exportTableToCSV('report-mikhmon-<?= $filedownload . $fprefix; ?>.csv')" title="Download selling report"><i class="fa fa-download"></i> CSV</button>
-			<button class="btn bg-primary" onclick="location.href='./?report=selling&session=<?= $session; ?>';" title="Reload all data"><i class="fa fa-search"></i> <?= $_all ?></button>
+			<button class="btn bg-primary" onclick="location.href='./?report=selling&session=<?= e($session); ?>';" title="Reload all data"><i class="fa fa-search"></i> <?= $_all ?></button>
 			<?php if(!empty($idbl)){echo '<button name="resume" id="openResume" class="btn bg-primary"title="Resume Report"><i class="fa fa-area-chart"></i> '.$_resume.'</button>';}else{
 				echo '<a class="btn bg-primary" href="./?report=selling&idbl='.$idbl2.'&session='.$session.'" title="Show '.ucfirst(substr($idbl2,0,3).' '.substr($idbl2,3,5)).'"><i class="fa fa-search"></i> '.ucfirst(substr($idbl2,0,3).' '.substr($idbl2,3,5)).'</a>';}?>
 		  <button name="print" class="btn bg-primary" onclick="window.open('./report/print.php?<?= explode("?report=selling&",$url)[1] ?>','_blank');" title="Print"><i class="fa fa-print"></i> <?= $_print ?></button>
@@ -322,9 +323,9 @@ $(document).ready(function(){
 					var X = document.getElementById('filterTable').value;
 
 					if(D !== ""){
-						window.location='./?report=selling&idhr='+M+'/'+D+'/'+Y+'&prefix='+X+'&session=<?= $session; ?>';
+						window.location='./?report=selling&idhr='+M+'/'+D+'/'+Y+'&prefix='+X+'&session=<?= e($session); ?>';
 					}else if(D === ""){
-						window.location='./?report=selling&idbl='+M+Y+'&prefix='+X+'&session=<?= $session; ?>';
+						window.location='./?report=selling&idbl='+M+Y+'&prefix='+X+'&session=<?= e($session); ?>';
 					}
 					
 				}
@@ -437,6 +438,7 @@ $(document).ready(function(){
 			<?= $_delete_report ?>
 	</p>
 	<form autocomplete="off" method="post" action="">
+	<?= csrf_field(); ?>
 	<center>
 	<button type="submit" name="remdata" title="Yes" class="btn bg-primary">Yes</button>&nbsp;
 	<a class="btn bg-secondary" href="#" title="Close" class="modal-close">No</a>

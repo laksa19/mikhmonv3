@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-
-
 ?>
 
 <div style="padding-top: 5%;"  class="login-box">
@@ -34,6 +32,7 @@ session_start();
       </div>
       <center>
       <form autocomplete="off" action="" method="post">
+      <?= csrf_field(); ?>
       <table class="table" style="width:90%">
         <tr>
           <td class="align-middle text-center">

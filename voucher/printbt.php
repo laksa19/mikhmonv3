@@ -1,10 +1,11 @@
-<?php date_default_timezone_set($_SESSION['timezone']); ?>
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+ date_default_timezone_set($_SESSION['timezone']); ?>
 <script>
 function sendToQuickPrinterChrome(){
  
     var commandsToPrint = 
 
-                        "<center><big><bold><?= $hotspotname ?>\n" +
+                        "<center><big><bold><?= e($hotspotname) ?>\n" +
                         //"<line0>\n" +
                         "<center><?= date("Y-m-d h:i:sa") ?>\n" +
                         "<line0>\n" +

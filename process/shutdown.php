@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,14 +16,14 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
     header("Location:../admin.php?id=login");
 } else {
 
     if (isset($_POST['submit'])) {
+        if (!csrf_verify($_POST['_csrf'] ?? null)) {
+            die('Invalid CSRF token.');
+        }
         $API = new RouterosAPI();
         $API->debug = false;
         if ($API->connect($iphost, $userhost, decrypt($passwdhost))) {
@@ -41,11 +42,12 @@ if (!isset($_SESSION["mikhmon"])) {
     </div>
   	<div class="card-body text-center">
   		<form action="" method="post" enctype="multipart/form-data">
+        <?= csrf_field(); ?>
         <div>
           <h3><?= $_shutdown.' '. $session; ?>?</h3>
         </div>
   	  <button class="btn bg-warning" type="submit" title="Yes" name="submit"><?= $_yes ?></button>
-      <a class="btn bg-primary" href="./?hotspot=dashboard&session=<?= $session; ?>" title="No"> <?= $_no ?> </a>
+      <a class="btn bg-primary" href="./?hotspot=dashboard&session=<?= e($session); ?>" title="No"> <?= $_no ?> </a>
     </form>
   </div>
 </div>

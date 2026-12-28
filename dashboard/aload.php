@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
@@ -138,7 +136,7 @@ include('../lang/'.$langid.'.php');
                   <div class="row">
                     <div class="col-3 col-box-6">
                       <div class="box bg-blue bmh-75">
-                        <a href="./?hotspot=active&session=<?= $session; ?>">
+                        <a href="./?hotspot=active&session=<?= e($session); ?>">
                           <h1><?= $counthotspotactive; ?>
                               <span style="font-size: 15px;"><?= $hunit; ?></span>
                             </h1>
@@ -150,7 +148,7 @@ include('../lang/'.$langid.'.php');
                     </div>
                     <div class="col-3 col-box-6">
                     <div class="box bg-green bmh-75">
-                      <a href="./?hotspot=users&profile=all&session=<?= $session; ?>">
+                      <a href="./?hotspot=users&profile=all&session=<?= e($session); ?>">
                             <h1><?= $countallusers; ?>
                               <span style="font-size: 15px;"><?= $uunit; ?></span>
                             </h1>
@@ -162,7 +160,7 @@ include('../lang/'.$langid.'.php');
                   </div>
                   <div class="col-3 col-box-6">
                     <div class="box bg-yellow bmh-75">
-                      <a href="./?hotspot-user=add&session=<?= $session; ?>">
+                      <a href="./?hotspot-user=add&session=<?= e($session); ?>">
                         <div>
                           <h1><i class="fa fa-user-plus"></i>
                               <span style="font-size: 15px;"><?= $_add ?></span>
@@ -176,7 +174,7 @@ include('../lang/'.$langid.'.php');
                   </div>
                   <div class="col-3 col-box-6">
                     <div class="box bg-red bmh-75">
-                      <a href="./?hotspot-user=generate&session=<?= $session; ?>">
+                      <a href="./?hotspot-user=generate&session=<?= e($session); ?>">
                         <div>
                           <h1><i class="fa fa-user-plus"></i>
                               <span style="font-size: 15px;"><?= $_generate ?></span>
@@ -226,7 +224,7 @@ include('../lang/'.$langid.'.php');
               <div id="r_3" class="row">
               <div class="card">
                 <div class="card-header">
-                  <h3><a href="./?hotspot=log&session=<?= $session; ?>" title="Open Hotspot Log" ><i class="fa fa-align-justify"></i> <?= $_hotspot_log ?></a></h3></div>
+                  <h3><a href="./?hotspot=log&session=<?= e($session); ?>" title="Open Hotspot Log" ><i class="fa fa-align-justify"></i> <?= $_hotspot_log ?></a></h3></div>
                     <div class="card-body">
                       <div style="padding: 5px; height: <?= $logh; ?> ;" class="mr-t-10 overflow">
                         <table class="table table-sm table-bordered table-hover" style="font-size: 12px; td.padding:2px;">

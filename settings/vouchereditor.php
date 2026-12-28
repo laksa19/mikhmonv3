@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,10 +16,8 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
 ?>
 <?php
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -47,6 +46,9 @@ if ($telplate == "default" || $telplate == "rdefault") {
 	$popupQR = "javascript:window.open('./voucher/vpreview.php?usermode=up&small=yes&qr=yes&session=" . $session . "','_blank','width=310,height=310')";
 }
 if (isset($_POST['save'])) {
+	if (!csrf_verify($_POST['_csrf'] ?? null)) {
+		die('Invalid CSRF token.');
+	}
 	$template = './voucher/' . $telplatet . '.php';
 	$handle = fopen($template, 'w') or die('Cannot open file:  ' . $template);
 
@@ -83,6 +85,7 @@ textarea{
 					</div>
 			<div class="card-body">
 				<form autocomplete="off" method="post" action="">
+				<?= csrf_field(); ?>
 					<table class="table">
 						<tr>
 							<td>
@@ -98,7 +101,7 @@ textarea{
             						<div class="group-item group-item-l pd-2p5 text-center">Template</div>
             					</div>
 								<div class="input-group-3">
-									<select style="padding:4.2px;"  class="group-item group-item-m" onchange="window.location.href=this.value+'&session=<?= $session; ?>';">
+									<select style="padding:4.2px;"  class="group-item group-item-m" onchange="window.location.href=this.value+'&session=<?= e($session); ?>';">
 	    								<option><?= ucfirst($telplate); ?></option>
 	    								<option value="./admin.php?id=editor&template=default">Default</option>
 	    								<option value="./admin.php?id=editor&template=thermal">Thermal</option>
@@ -110,7 +113,7 @@ textarea{
             						<div class="group-item group-item-m pd-2p5 text-center">Reset</div>
             					</div>
 	    						<div class="input-group-3">
-	    							<select style="padding:4.2px;"  class="group-item group-item-r" onchange="window.location.href=this.value+'&session=<?= $session; ?>';">
+	    							<select style="padding:4.2px;"  class="group-item group-item-r" onchange="window.location.href=this.value+'&session=<?= e($session); ?>';">
 	    								<option><?= ucfirst($telplate); ?></option>
 	    								<option value="./admin.php?id=editor&template=rdefault">Default</option>
 	    								<option value="./admin.php?id=editor&template=rthermal">Thermal</option>

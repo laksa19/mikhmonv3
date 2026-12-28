@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -81,14 +79,14 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
 	echo "<tr>";
 	?>
-  	<td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete scheduler (<?= $name; ?>)?')){loadpage('./?remove-scheduler=<?= $id; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $name; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+  	<td style='text-align:center;'><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete scheduler (<?= e($name); ?>)?')){loadpage('./?remove-scheduler=<?= e($id); ?>&<?= csrf_query(); ?>&session=<?= e($session); ?>')}else{}" title='Remove <?= e($name); ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
   	<?php
 
 		if ($disabled == "true") {
-			$uriprocess = "'./?enable-scheduler=" . $id . "&session=" . $session . "'";
+			$uriprocess = "'./?enable-scheduler=" . $id . "&" . csrf_query() . "&session=" . $session . "'";
 			echo "<span class='text-warning pointer' title='Enable Scheduler " . $name . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-lock '></i></span></td>";
 		} else {
-			$uriprocess = "'./?disable-scheduler=" . $id . "&session=" . $session . "'";
+			$uriprocess = "'./?disable-scheduler=" . $id . "&" . csrf_query() . "&session=" . $session . "'";
 			echo "<span  class='pointer' title='Disable Scheduler " . $name . "'  onclick=loadpage(".$uriprocess.")><i class='fa fa-unlock '></i></span></td>";
 		}
 		echo "<td>" . $name . "</td>";

@@ -94,12 +94,26 @@ class RouterosAPI
      */
     public function connect($ip, $login, $password)
     {
+        // Accept "host:port" in $ip (for port-forwarded / remote gateways).
+        $host = (string) $ip;
+        $port = (int) $this->port;
+        if (strpos($host, ']:') !== false) { // IPv6 [addr]:port
+            $parts = explode(']:', $host, 2);
+            $host = $parts[0] . ']';
+            $port = (int) ($parts[1] ?? $port);
+        } elseif (substr_count($host, ':') === 1) {
+            $parts = explode(':', $host, 2);
+            if (is_numeric($parts[1])) {
+                $host = $parts[0];
+                $port = (int) $parts[1];
+            }
+        }
         for ($ATTEMPT = 1; $ATTEMPT <= $this->attempts; $ATTEMPT++) {
             $this->connected = false;
             $PROTOCOL = ($this->ssl ? 'ssl://' : '' );
             $context = stream_context_create(array('ssl' => array('ciphers' => 'ADH:ALL', 'verify_peer' => false, 'verify_peer_name' => false)));
-            $this->debug('Connection attempt #' . $ATTEMPT . ' to ' . $PROTOCOL . $ip . ':' . $this->port . '...');
-            $this->socket = @stream_socket_client($PROTOCOL . $ip.':'. $this->port, $this->error_no, $this->error_str, $this->timeout, STREAM_CLIENT_CONNECT,$context);
+            $this->debug('Connection attempt #' . $ATTEMPT . ' to ' . $PROTOCOL . $host . ':' . $port . '...');
+            $this->socket = @stream_socket_client($PROTOCOL . $host.':'. $port, $this->error_no, $this->error_str, $this->timeout, STREAM_CLIENT_CONNECT,$context);
             if ($this->socket) {
                 socket_set_timeout($this->socket, $this->timeout);
                 $this->write('/login', false);
@@ -435,28 +449,68 @@ class RouterosAPI
     }
 }
 
-// encrypt decript
+// encrypt / decrypt
+// Uses OpenSSL (aes-256-cbc) when available; falls back to the legacy
+// Caesar cipher for values encrypted by older MIKHMON releases.
 
-function encrypt($string, $key=128) {
-	$result = '';
-	for($i=0, $k= strlen($string); $i<$k; $i++) {
-		$char = substr($string, $i, 1);
-		$keychar = substr($key, ($i % strlen($key))-1, 1);
-		$char = chr(ord($char)+ord($keychar));
-		$result .= $char;
-	}
-	return base64_encode($result);
+function mikhmon_cipher_key(): string
+{
+    // Derive a stable key from the app. In production, override via env.
+    $seed = getenv('MIKHMON_SECRET') ?: 'mikhmon-default-secret-change-me';
+    return hash('sha256', $seed, true);
 }
-function decrypt($string, $key=128) {
-	$result = '';
-	$string = base64_decode($string);
-	for($i=0, $k=strlen($string); $i< $k ; $i++) {
-		$char = substr($string, $i, 1);
-		$keychar = substr($key, ($i % strlen($key))-1, 1);
-		$char = chr(ord($char)-ord($keychar));
-		$result .= $char;
-	}
-	return $result;
+
+function encrypt($string, $key = 128)
+{
+    $plain = (string) $string;
+    if (function_exists('openssl_encrypt')) {
+        $iv = random_bytes(16);
+        $cipher = openssl_encrypt($plain, 'aes-256-cbc', mikhmon_cipher_key(), OPENSSL_RAW_DATA, $iv);
+        if ($cipher !== false) {
+            return 'O1:' . base64_encode($iv . $cipher);
+        }
+    }
+    // Legacy fallback.
+    $result = '';
+    for ($i = 0, $k = strlen($plain); $i < $k; $i++) {
+        $char = substr($plain, $i, 1);
+        $keychar = substr((string) $key, ($i % strlen((string) $key)) - 1, 1);
+        $char = chr(ord($char) + ord($keychar));
+        $result .= $char;
+    }
+    return base64_encode($result);
+}
+
+function decrypt($string, $key = 128)
+{
+    $string = (string) $string;
+    if (strpos($string, 'O1:') === 0) {
+        if (function_exists('openssl_decrypt')) {
+            $raw = base64_decode(substr($string, 3), true);
+            if ($raw !== false && strlen($raw) > 16) {
+                $iv = substr($raw, 0, 16);
+                $cipher = substr($raw, 16);
+                $plain = openssl_decrypt($cipher, 'aes-256-cbc', mikhmon_cipher_key(), OPENSSL_RAW_DATA, $iv);
+                if ($plain !== false) {
+                    return $plain;
+                }
+            }
+        }
+        return '';
+    }
+    // Legacy fallback.
+    $result = '';
+    $decoded = base64_decode($string, true);
+    if ($decoded === false) {
+        return '';
+    }
+    for ($i = 0, $k = strlen($decoded); $i < $k; $i++) {
+        $char = substr($decoded, $i, 1);
+        $keychar = substr((string) $key, ($i % strlen((string) $key)) - 1, 1);
+        $char = chr(ord($char) - ord($keychar));
+        $result .= $char;
+    }
+    return $result;
 }
 
 // Reformat date time MikroTik

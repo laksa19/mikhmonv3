@@ -1,0 +1,70 @@
+/* Mobile baseline: make MIKHMON feel solid on phones. */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+input, textarea, select, .form-control, .group-item {
+  font-size: 16px;
+}
+
+button, a, [role="button"], .btn, .pointer, .connect, .group-item {
+  touch-action: manipulation;
+}
+
+button, .btn, .group-item, .navbar a, .sidenav a, .dropdown-btn {
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 120ms ease-out;
+}
+
+button:active, .btn:active, .group-item:active, .navbar a:active, .sidenav a:active, .dropdown-btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe area for fixed bars */
+#navbar, .navbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+#main {
+  min-height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+}
+
+/* Tables scroll on small screens */
+.table {
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .card-body {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table {
+    min-width: 560px;
+  }
+  .row [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+  .main-container {
+    padding: 8px;
+  }
+}

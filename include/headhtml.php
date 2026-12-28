@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *		Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,25 +16,24 @@
  *		You should have received a copy of the GNU General Public License
  *		along with this program.		If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
- // hide all error
-error_reporting(0);
 ?>
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>MIKHMON <?= $hotspotname; ?></title>
+		<title>MIKHMON <?= e($hotspotname); ?></title>
 		<meta charset="utf-8">
 		<meta http-equiv="cache-control" content="private" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<!-- Tell the browser to be responsive to screen width -->
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 		<!-- Theme color -->
 		<meta name="theme-color" content="<?= $themecolor ?>" />
 		<!-- Font Awesome -->
 		<link rel="stylesheet" type="text/css" href="css/font-awesome/css/font-awesome.min.css" />
 		<!-- Mikhmon UI -->
 		<link rel="stylesheet" href="css/mikhmon-ui.<?= $theme; ?>.min.css">
+		<!-- Mobile baseline -->
+		<link rel="stylesheet" href="css/mobile.css">
 		<!-- favicon -->
 		<link rel="icon" href="./img/favicon.png" />
 		<!-- jQuery -->

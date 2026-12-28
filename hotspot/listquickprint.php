@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,10 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
-
 ini_set('max_execution_time', 300);
 
 if (!isset($_SESSION["mikhmon"])) {
@@ -93,6 +90,7 @@ $getquickprint = $API->comm("/system/script/print", array("?.id" => "$qpid"));
 	
 
 	if (isset($_POST['name'])) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) { die('Invalid CSRF token.'); }
         $name = ($_POST['name']);
         $sname = "Quick_Print_".(preg_replace('/\s+/', '-', $_POST['name']));
 		$server = ($_POST['server']);
@@ -161,6 +159,7 @@ $getquickprint = $API->comm("/system/script/print", array("?.id" => "$qpid"));
 	</div>
 	<div class="card-body">
 <form autocomplete="off" method="post" action="">
+<?= csrf_field(); ?>
 	<div>
 <?php if(isset($qpid)){echo "
 		<a class='btn bg-warning' href='./?hotspot=list-quick-print&session=".$session."'> <i class='fa fa-close'></i> ".$_cancel."</a>";
@@ -265,7 +264,7 @@ $getquickprint = $API->comm("/system/script/print", array("?.id" => "$qpid"));
     </td>
   </tr>
 	<tr>
-    <td class="align-middle"><?= $_comment ?></td><td><input class="form-control " type="text" title="No special characters" id="comment" autocomplete="off" name="adcomment" value="<?= $comment ?>"></td>
+    <td class="align-middle"><?= $_comment ?></td><td><input class="form-control " type="text" title="No special characters" id="comment" autocomplete="off" name="adcomment" value="<?= e($comment) ?>"></td>
   </tr>
    <tr >
     <td  colspan="4" class="align-middle w-12"  id="GetValidPrice">
@@ -336,20 +335,20 @@ for ($i = 0; $i < $TotalReg; $i++) {
 }
 ?>
 <tr>
-<td><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete (<?= $package; ?>)?')){loadpage('./?hotspot=list-quick-print&remove&qpid=<?= $qpid; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $package; ?>'></i>&nbsp</td>	
-<td><a title="Edit <?= $_package.' '. $package; ?>" href="./?hotspot=list-quick-print&qpid=<?= $qpid; ?>&session=<?= $session; ?>"><i class="fa fa-edit"></i> <?= $package; ?></a></td>
-<td><?= $server ?></td>
+<td><i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete (<?= $package; ?>)?')){loadpage('./?hotspot=list-quick-print&remove&qpid=<?= $qpid; ?>&session=<?= e($session); ?>')}else{}" title='Remove <?= $package; ?>'></i>&nbsp</td>	
+<td><a title="Edit <?= $_package.' '. $package; ?>" href="./?hotspot=list-quick-print&qpid=<?= $qpid; ?>&session=<?= e($session); ?>"><i class="fa fa-edit"></i> <?= $package; ?></a></td>
+<td><?= e($server) ?></td>
 <td><?= $usermode ?></td>
 <td><?= $userlength ?></td>
 <td><?= $prefix ?></td>
-<td><?= $profile ?></td>
+<td><?= e($profile) ?></td>
 <td><?= $timelimit ?></td>
 <td><?= formatBytes($datalimit, 2) ?></td>
 <td><?= $validity ?></td>
 <td><?= $price ?></td>
 <td><?= $sprice ?></td>
 <td><?= $userlock ?></td>
-<td><?= $comment ?></td>
+<td><?= e($comment) ?></td>
               </tr>
         <?php 
       }
@@ -365,7 +364,7 @@ for ($i = 0; $i < $TotalReg; $i++) {
 function GetVP(){
   var prof = document.getElementById('uprof').value;
   var url = "./process/getvalidprice.php?name=";
-  var session = "&session=<?= $session; ?>"
+  var session = "&session=<?= e($session); ?>"
   var getvalidprice = url+prof+session
   $("#GetValidPrice").load(getvalidprice);
 }

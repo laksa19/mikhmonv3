@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
@@ -48,8 +46,8 @@ if (!isset($_SESSION["mikhmon"])) {
       <div class="card-body">
         <h3>MIKHMON V<?= $_SESSION['v']; ?></h3>
 <p>
-  Aplikasi ini dipersembahkan untuk pengusaha hotspot di manapun Anda berada.
-  Semoga makin sukses.
+  This application is dedicated to hotspot entrepreneurs wherever you are.
+  Wishing you success.
 </p>
 <p>
   <ul>
@@ -71,7 +69,7 @@ if (!isset($_SESSION["mikhmon"])) {
   </ul>
 </p>
 <p>
-  Terima kasih untuk semua yang telah mendukung pengembangan MIKHMON.
+  Thanks to everyone who supported the development of MIKHMON.
 </p>
 <div>
     <i>Copyright &copy; <i> 2018 Laksamadi Guko</i></i>

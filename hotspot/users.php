@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-// hide all error
-error_reporting(0);
 ini_set('max_execution_time', 300);
 
 if (!isset($_SESSION["mikhmon"])) {
@@ -84,8 +82,8 @@ if (!isset($_SESSION["mikhmon"])) {
         if ($counttuser == 0) {
           echo "<script>window.location='./?hotspot=users&profile=all&session=" . $session . "</script>";
         } ?>
-         &nbsp; | &nbsp; <a href="./?hotspot-user=add&session=<?= $session; ?>" title="Add User"><i class="fa fa-user-plus"></i> <?= $_add ?></a>
-        &nbsp; | &nbsp; <a href="./?hotspot-user=generate&session=<?= $session; ?>" title="Generate User"><i class="fa fa-users"></i> <?= $_generate ?></a>
+         &nbsp; | &nbsp; <a href="./?hotspot-user=add&session=<?= e($session); ?>" title="Add User"><i class="fa fa-user-plus"></i> <?= $_add ?></a>
+        &nbsp; | &nbsp; <a href="./?hotspot-user=generate&session=<?= e($session); ?>" title="Generate User"><i class="fa fa-users"></i> <?= $_generate ?></a>
          &nbsp; | &nbsp; <a href="<?= str_replace("=users", "=export-users", $url); ?>&export=script" title="Download User List as Mikrotik Script"><i class="fa fa-download"></i> Script</a>&nbsp; | &nbsp; <a href="<?= str_replace("=users", "=export-users", $url); ?>&export=csv" title="Download User List as CSV"><i class="fa fa-download"></i> CSV</a>
         </span>  &nbsp;
         <small id="loader" style="display: none;" ><i><i class='fa fa-circle-o-notch fa-spin'></i> <?= $_processing ?> </i></small>
@@ -102,7 +100,7 @@ if (!isset($_SESSION["mikhmon"])) {
     <div class="input-group-4 col-box-4">
       <select style="padding:5px;" class="group-item group-item-m" onchange="location = this.value; loader()" title="Filter by Profile">
         <option><?= $_profile ?> </option>
-        <option value="./?hotspot=users&profile=all&session=<?= $session; ?>"><?= $_show_all ?></option>
+        <option value="./?hotspot=users&profile=all&session=<?= e($session); ?>"><?= $_show_all ?></option>
       <?php
       for ($i = 0; $i < $TotalReg2; $i++) {
         $profile = $getprofile[$i];
@@ -112,7 +110,7 @@ if (!isset($_SESSION["mikhmon"])) {
     </select>
   </div>
   <div class="input-group-4 col-box-4">
-    <select style="padding:5px;" class="group-item group-item-r" id="comment" name="comment" onchange="location = './?hotspot=users&comment='+ this.value +'&session=<?= $session;?>';">
+    <select style="padding:5px;" class="group-item group-item-r" id="comment" name="comment" onchange="location = './?hotspot=users&comment='+ this.value +'&session=<?= e($session); ?>';">
     <?php
     if ($comm != "") {
     } else {
@@ -145,17 +143,17 @@ if (!isset($_SESSION["mikhmon"])) {
  
   <div class="col-6">
     <?php if ($comm != "") { ?>
-  <button class="btn bg-red" onclick="if(confirm('Are you sure to delete username by comment (<?= $comm; ?>)?')){loadpage('./?remove-hotspot-user-by-comment=<?= $comm; ?>&session=<?= $session; ?>');loader();}else{}" title="Remove user by comment <?= $comm; ?>">  <i class="fa fa-trash"></i> <?= $_by_comment ?></button>
+  <button class="btn bg-red" onclick="if(confirm('Are you sure to delete username by comment (<?= e($comm); ?>)?')){loadpage('./?remove-hotspot-user-by-comment=<?= e($comm); ?>&<?= csrf_query(); ?>&session=<?= e($session); ?>');loader();}else{}" title="Remove user by comment <?= e($comm); ?>">  <i class="fa fa-trash"></i> <?= $_by_comment ?></button>
     <?php ; }else if ($exp == "1"){ ?>
-  <button class="btn bg-red" onclick="if(confirm('Are you sure to delete users?')){loadpage('./?remove-hotspot-user-expired=1&session=<?= $session; ?>');loader();}else{}" title="Remove user expired">  <i class="fa fa-trash"></i> Expired Users</button>
+  <button class="btn bg-red" onclick="if(confirm('Are you sure to delete users?')){loadpage('./?remove-hotspot-user-expired=1&<?= csrf_query(); ?>&session=<?= e($session); ?>');loader();}else{}" title="Remove user expired">  <i class="fa fa-trash"></i> Expired Users</button>
       <?php } ?>
   <script>
     function printV(a,b){
     var comm = document.getElementById('comment').value;
-    var url = "./voucher/print.php?id="+comm+"&"+a+"="+b+"&session=<?= $session; ?>";
+    var url = "./voucher/print.php?id="+comm+"&"+a+"="+b+"&session=<?= e($session); ?>";
     if (comm === "" ){
       <?php if ($currency == in_array($currency, $cekindo['indo'])) { ?>
-      alert('Silakan pilih salah satu Comment terlebih dulu!');
+      alert('Please select at least one Comment first!');
       <?php
     } else { ?>
       alert('Please choose one of the Comments first!');
@@ -218,13 +216,13 @@ for ($i = 0; $i < $TotalReg; $i++) {
 
   echo "<tr>";
   ?>
-  <td style='text-align:center;'>  <i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete username (<?= $uname; ?>)?')){loadpage('./?remove-hotspot-user=<?= $uid; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $uname; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+  <td style='text-align:center;'>  <i class='fa fa-minus-square text-danger pointer' onclick="if(confirm('Are you sure to delete username (<?= $uname; ?>)?')){loadpage('./?remove-hotspot-user=<?= e($uid); ?>&<?= csrf_query(); ?>&session=<?= e($session); ?>')}else{}" title='Remove <?= $uname; ?>'></i>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
   <?php
   if ($udisabled == "true") {
-    $uriprocess = "'./?enable-hotspot-user=" . $uid . "&session=" . $session."'";
+    $uriprocess = "'./?enable-hotspot-user=" . $uid . "&" . csrf_query() . "&session=" . $session . "'";
     echo '<span class="text-warning pointer" title="Enable User ' . $uname . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-lock "></i></span></td>';
   } else {
-    $uriprocess = "'./?disable-hotspot-user=" . $uid . "&session=" . $session."'";
+    $uriprocess = "'./?disable-hotspot-user=" . $uid . "&" . csrf_query() . "&session=" . $session . "'";
     echo '<span class="pointer" title="Disable User ' . $uname . '"  onclick="loadpage('.$uriprocess.')"><i class="fa fa-unlock "></i></span></td>';
   }
   echo "<td>" . $userver . "</td>";

@@ -1,7 +1,7 @@
 version: "3"
 services:
   php_7_4:
-    image: php:7.4-fpm
+    image: php:8.2-fpm
     container_name: php_7_4
     tty: true
     working_dir: /var/www

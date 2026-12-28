@@ -3,10 +3,10 @@ Logo :
 <img src="<?= $logo; ?>" style="height:30px;border:0;">
 
 Hotspotname :
-<?= $hotspotname; ?>
+<?= e($hotspotname); ?>
 
 Username :
-<?= $username; ?>
+<?= e($username); ?>
 
 Password :
 <?= $password; ?>
@@ -24,10 +24,10 @@ Price :
 <?= $price; ?>
 
 Profile :
-<?= $profile; ?>
+<?= e($profile); ?>
 
 Comment :
-<?= $comment; ?>
+<?= e($comment); ?>
 
 DNS Name Hotspot :
 <?= $dnsname; ?>

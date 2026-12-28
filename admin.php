@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,21 +16,17 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
-
 ob_start("ob_gzhandler");
 
 // check url
 $url = $_SERVER['REQUEST_URI'];
 
 // load session MikroTik
-$session = $_GET['session'];
-$id = $_GET['id'];
-$c = $_GET['c'];
-$router = $_GET['router'];
-$logo = $_GET['logo'];
+$session = $_GET['session'] ?? '';
+$id = $_GET['id'] ?? '';
+$c = $_GET['c'] ?? '';
+$router = $_GET['router'] ?? '';
+$logo = $_GET['logo'] ?? '';
 
 $ids = array(
   "editor",
@@ -71,8 +68,11 @@ include_once('./lib/formatbytesbites.php');
 if ($id == "login" || substr($url, -1) == "p") {
 
   if (isset($_POST['login'])) {
-    $user = $_POST['user'];
-    $pass = $_POST['pass'];
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+      $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Invalid request.</div>';
+    } else {
+    $user = (string) ($_POST['user'] ?? '');
+    $pass = (string) ($_POST['pass'] ?? '');
     if ($user == $useradm && $pass == decrypt($passadm)) {
       $_SESSION["mikhmon"] = $user;
 
@@ -80,6 +80,7 @@ if ($id == "login" || substr($url, -1) == "p") {
     
     } else {
       $error = '<div style="width: 100%; padding:5px 0px 5px 0px; border-radius:5px;" class="bg-danger"><i class="fa fa-ban"></i> Alert!<br>Invalid username or password.</div>';
+    }
     }
   }
   
@@ -125,7 +126,7 @@ if ($id == "login" || substr($url, -1) == "p") {
     $_SESSION["connect"] = "<b class='text-red'>Not Connected</b>";
     $nl = '\n';
     if ($currency == in_array($currency, $cekindo['indo'])) {
-      echo "<script>alert('Mikhmon not connected!".$nl."Silakan periksa kembali IP, User, Password dan port API harus enable.".$nl."Jika menggunakan koneksi VPN, pastikan VPN tersebut terkoneksi.')</script>";
+      echo "<script>alert('Mikhmon not connected!".$nl."Please check the IP, User, Password and make sure the API port is enabled.".$nl."If you use a VPN connection, make sure the VPN is connected.')</script>";
     }else{
       echo "<script>alert('Mikhmon not connected!".$nl."Please check the IP, User, Password and port API must be enabled.')</script>";
     }
@@ -144,16 +145,13 @@ if ($id == "login" || substr($url, -1) == "p") {
   include_once('./process/shutdown.php');
 } elseif ($id == "remove-session" && $session != "") {
   include_once('./include/menu.php');
-  $fc = file("./include/config.php" );
-  $f = fopen("./include/config.php", "w");
-  $q = "'";
-  $rem = '$data['.$q.$session.$q.']';
-  foreach ($fc as $line) {
-    if (!strstr($line, $rem))
-      fputs($f, $line);
+  if (!csrf_verify($_GET['_csrf'] ?? null)) {
+    echo "<b class='cl-w'>Invalid request.</b>";
+  } else {
+    $cs = new ConfigStore();
+    $cs->deleteSession($session);
+    echo "<script>window.location='./admin.php?id=sessions'</script>";
   }
-  fclose($f);
-  echo "<script>window.location='./admin.php?id=sessions'</script>";
 } elseif ($id == "about") {
   include_once('./include/menu.php');
   include_once('./include/about.php');
@@ -164,10 +162,17 @@ if ($id == "login" || substr($url, -1) == "p") {
   echo "<script>window.location='./admin.php?id=login'</script>";
 } elseif ($id == "remove-logo" && $logo != ""  && !empty($session)) {
   include_once('./include/menu.php');
-  $logopath = "./img/";
-  $remlogo = $logopath . $logo;
-  unlink("$remlogo");
-  echo "<script>window.location='./admin.php?id=uplogo&session=" . $session . "'</script>";
+  if (!csrf_verify($_GET['_csrf'] ?? null)) {
+    echo "<b class='cl-w'>Invalid request.</b>";
+  } else {
+    $logopath = "./img/";
+    $logoSafe = basename((string) $logo);
+    $remlogo = $logopath . $logoSafe;
+    if (is_file($remlogo)) {
+      @unlink($remlogo);
+    }
+    echo "<script>window.location='./admin.php?id=uplogo&session=" . e($session) . "'</script>";
+  }
 } elseif ($id == "editor"  && !empty($session)) {
   include_once('./include/menu.php');
   include_once('./settings/vouchereditor.php');

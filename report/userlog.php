@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -106,7 +104,7 @@ if (!isset($_SESSION["mikhmon"])) {
 		<div style="padding-bottom: 5px; padding-top: 5px; display: table-row;">	   
 		  <input id="filterTable" type="text" class="form-control" style="float:left; margin-top: 6px; max-width: 150px;" placeholder="Search..">&nbsp;
 		  <button class="btn bg-primary " onclick="exportTableToCSV('user-log-mikhmon-<?= $filedownload; ?>.csv')" title="Download user log"><i class="fa fa-download"></i> CSV</button>
-		  <button class="btn bg-primary " onclick="location.href='./?report=userlog&session=<?= $session; ?>';" title="Reload all data"><i class="fa fa-search"></i> <?= $_all ?></button>
+		  <button class="btn bg-primary " onclick="location.href='./?report=userlog&session=<?= e($session); ?>';" title="Reload all data"><i class="fa fa-search"></i> <?= $_all ?></button>
 		</div>
 		<div class="input-group mr-b-10">  
 			<div class="input-group-1 col-box-2">
@@ -185,9 +183,9 @@ if (!isset($_SESSION["mikhmon"])) {
 					var Y = document.getElementById('Y').value;
 
 					if(D !== ""){
-						window.location='./?report=userlog&idhr='+M+'/'+D+'/'+Y+'&session=<?= $session; ?>';
+						window.location='./?report=userlog&idhr='+M+'/'+D+'/'+Y+'&session=<?= e($session); ?>';
 					}else if(D === ""){
-						window.location='./?report=userlog&idbl='+M+Y+'&session=<?= $session; ?>';
+						window.location='./?report=userlog&idbl='+M+Y+'&session=<?= e($session); ?>';
 					}
 				}
 			</script>

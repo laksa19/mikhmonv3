@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 // check url
 
 ob_start("ob_gzhandler");
@@ -76,45 +74,54 @@ if (!isset($_SESSION["mikhmon"])) {
   
 
 // get variable
-  $hotspot = $_GET['hotspot'];
-  $hotspotuser = $_GET['hotspot-user'];
-  $userbyname = $_GET['hotspot-user'];
-  $removeuseractive = $_GET['remove-user-active'];
-  $removehost = $_GET['remove-host'];
-  $removecookie = $_GET['remove-cookie'];
-  $removeipbinding = $_GET['remove-ip-binding'];
-  $removehotspotuser = $_GET['remove-hotspot-user'];
-  $removehotspotusers = $_GET['remove-hotspot-users'];
-  $removeuserprofile = $_GET['remove-user-profile'];
-  $resethotspotuser = $_GET['reset-hotspot-user'];
-  $removehotspotuserbycomment = $_GET['remove-hotspot-user-by-comment'];
-  $removeexpiredhotspotuser = $_GET['remove-hotspot-user-expired'];
-  $enablehotspotuser = $_GET['enable-hotspot-user'];
-  $disablehotspotuser = $_GET['disable-hotspot-user'];
-  $enableipbinding = $_GET['enable-ip-binding'];
-  $disableipbinding = $_GET['disable-ip-binding'];
-  $userprofile = $_GET['user-profile'];
-  $userprofilebyname = $_GET['user-profile'];
-  $sys = $_GET['system'];
-  $enablesch = $_GET['enable-scheduler'];
-  $disablesch = $_GET['disable-scheduler'];
-  $removesch = $_GET['remove-scheduler'];
-  $macbinding = $_GET['mac'];
-  $ipbinding = $_GET['addr'];
-  $ppp = $_GET['ppp'];
-  $secretbyname = $_GET['secret'];
-  $enablesecr = $_GET['enable-pppsecret'];
-  $disablesecr = $_GET['disable-pppsecret'];
-  $removesecr = $_GET['remove-pppsecret'];
-  $removepprofile = $_GET['remove-pprofile'];
-  $removepactive = $_GET['remove-pactive'];
-  $srv = $_GET['srv'];
-  $prof = $_GET['profile'];
-  $comm = $_GET['comment'];
-  $serveractive = $_GET['server'];
-  $report = $_GET['report'];
-  $removereport = $_GET['remove-report'];
-  $minterface = $_GET['interface'];
+  $hotspot = $_GET['hotspot'] ?? '';
+  $hotspotuser = $_GET['hotspot-user'] ?? '';
+  $userbyname = $_GET['hotspot-user'] ?? '';
+  $removeuseractive = $_GET['remove-user-active'] ?? '';
+  $removehost = $_GET['remove-host'] ?? '';
+  $removecookie = $_GET['remove-cookie'] ?? '';
+  $removeipbinding = $_GET['remove-ip-binding'] ?? '';
+  $removehotspotuser = $_GET['remove-hotspot-user'] ?? '';
+  $removehotspotusers = $_GET['remove-hotspot-users'] ?? '';
+  $removeuserprofile = $_GET['remove-user-profile'] ?? '';
+  $resethotspotuser = $_GET['reset-hotspot-user'] ?? '';
+  $removehotspotuserbycomment = $_GET['remove-hotspot-user-by-comment'] ?? '';
+  $removeexpiredhotspotuser = $_GET['remove-hotspot-user-expired'] ?? '';
+  $enablehotspotuser = $_GET['enable-hotspot-user'] ?? '';
+  $disablehotspotuser = $_GET['disable-hotspot-user'] ?? '';
+  $enableipbinding = $_GET['enable-ip-binding'] ?? '';
+  $disableipbinding = $_GET['disable-ip-binding'] ?? '';
+  $userprofile = $_GET['user-profile'] ?? '';
+  $userprofilebyname = $_GET['user-profile'] ?? '';
+  $sys = $_GET['system'] ?? '';
+  $enablesch = $_GET['enable-scheduler'] ?? '';
+  $disablesch = $_GET['disable-scheduler'] ?? '';
+  $removesch = $_GET['remove-scheduler'] ?? '';
+  $macbinding = $_GET['mac'] ?? '';
+  $ipbinding = $_GET['addr'] ?? '';
+  $ppp = $_GET['ppp'] ?? '';
+  $secretbyname = $_GET['secret'] ?? '';
+  $enablesecr = $_GET['enable-pppsecret'] ?? '';
+  $disablesecr = $_GET['disable-pppsecret'] ?? '';
+  $removesecr = $_GET['remove-pppsecret'] ?? '';
+  $removepprofile = $_GET['remove-pprofile'] ?? '';
+  $removepactive = $_GET['remove-pactive'] ?? '';
+  $srv = $_GET['srv'] ?? '';
+  $prof = $_GET['profile'] ?? '';
+  $comm = $_GET['comment'] ?? '';
+  $serveractive = $_GET['server'] ?? '';
+  $report = $_GET['report'] ?? '';
+  $removereport = $_GET['remove-report'] ?? '';
+  $minterface = $_GET['interface'] ?? '';
+
+  // CSRF guard for destructive GET actions
+  $removeParams = ['remove-user-active','remove-host','remove-cookie','remove-ip-binding','remove-hotspot-user','remove-hotspot-users','remove-user-profile','remove-hotspot-user-by-comment','remove-hotspot-user-expired','remove-scheduler','remove-pppsecret','remove-pprofile','remove-pactive','remove-report'];
+  $stateParams = ['enable-hotspot-user','disable-hotspot-user','reset-hotspot-user','enable-ip-binding','disable-ip-binding','enable-scheduler','disable-scheduler','enable-pppsecret','disable-pppsecret'];
+  foreach (array_merge($removeParams, $stateParams) as $rp) {
+    if (isset($_GET[$rp]) && $_GET[$rp] !== '' && $_GET[$rp] !== null && !csrf_verify($_GET['_csrf'] ?? null)) {
+      die('Invalid CSRF token.');
+    }
+  }
 
 
   $pagehotspot = array('users','hosts','ipbinding','cookies','log','dhcp-leases');

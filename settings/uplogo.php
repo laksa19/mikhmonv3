@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,14 +16,14 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
 
   if (isset($_POST["submit"])) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+      die('Invalid CSRF token.');
+    }
     $logo_dir = "./img/";
     $logo_file = $logo_dir . basename($_FILES["UploadLogo"]["name"]);
     $uploadOk = 1;
@@ -69,7 +70,7 @@ if (!isset($_SESSION["mikhmon"])) {
 // Check if $uploadOk is set to 0 by an error
     if ($uploadOk == 0) {
       if ($currency == in_array($currency, $cekindo['indo'])) {
-        $galat = '<div class="box bg-danger"></i> Alert!<br>  File tidak diupload. Nama file harus logo-'.$session.'.png</div>';
+        $galat = '<div class="box bg-danger"></i> Alert!<br>  File not uploaded. File name must be logo-'.$session.'.png</div>';
       } else {
         $galat = '<div class="box bg-danger"></i> Alert!<br>  File was not uploaded. File name must be  logo-'.$session.'.png</div>';
       }
@@ -106,8 +107,9 @@ if (!isset($_SESSION["mikhmon"])) {
       <div>
     <?= $galat; ?>
       <form action="" method="post" enctype="multipart/form-data">
+        <?= csrf_field(); ?>
 
-          <div class="pd-10"><?= $_format_file_name ?> : logo-<?= $session; ?>.png </div>
+          <div class="pd-10"><?= $_format_file_name ?> : logo-<?= e($session); ?>.png </div>
           <div class="input-group">
             <div class="input-group-4 col-box-8">
                 <input style="cursor: pointer; " type="file" class="group-item group-item-l" name="UploadLogo" >
@@ -143,7 +145,7 @@ if (!isset($_SESSION["mikhmon"])) {
               
               <tr>
                 <td><a href="javascript:window.open('./img/<?= $file; ?>','_blank','width=300,height=300')"><img height="30px" src="./img/<?= $file; ?>" title="Open <?= $file; ?>"></a><br><span><?= $file; ?></span></td>
-                <td><a class="btn bg-danger" href="javascript:void(0)" onclick="if(confirm('Sure to delete <?= $file; ?> ?')){window.location='./admin.php?id=remove-logo&logo=<?= $file; ?>&session=<?= $session ?>'}else{}"><i class="fa fa-trash"></i> <?= $_delete ?></a>
+                <td><a class="btn bg-danger" href="javascript:void(0)" onclick="if(confirm('Sure to delete <?= e($file); ?> ?')){window.location='./admin.php?id=remove-logo&logo=<?= urlencode((string)$file); ?>&session=<?= e($session) ?>&<?= csrf_query(); ?>'}else{}"><i class="fa fa-trash"></i> <?= $_delete ?></a>
                 </td>
               </tr>
               

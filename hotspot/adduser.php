@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
@@ -26,6 +24,7 @@ if (!isset($_SESSION["mikhmon"])) {
   $srvlist = $API->comm("/ip/hotspot/print");
 
   if (isset($_POST['name'])) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) { die('Invalid CSRF token.'); }
     $server = ($_POST['server']);
     $name = ($_POST['name']);
     $password = ($_POST['pass']);
@@ -88,7 +87,8 @@ if (!isset($_SESSION["mikhmon"])) {
   <h3><i class="fa fa-user-plus"></i> <?= $_add_user ?> <small id="loader" style="display: none;" ><i><i class='fa fa-circle-o-notch fa-spin'></i> <?= $_processing ?> </i></small></h3> 
   </div>
   <div class="card-body">
-<form autocomplete="off" method="post" action="">  
+<form autocomplete="off" method="post" action="">
+<?= csrf_field(); ?>  
   <div>
   <?php if ($_SESSION['ubp'] != "") {
     echo "    <a class='btn bg-warning' href='./?hotspot=users&profile=" . $_SESSION['ubp'] . "&session=" . $session . "'> <i class='fa fa-close'></i> ".$_close."</a>";
@@ -195,7 +195,7 @@ if (!isset($_SESSION["mikhmon"])) {
 // get valid $ price
 function GetVP(){
   var prof = document.getElementById('uprof').value;
-  $("#GetValidPrice").load("./process/getvalidprice.php?name="+prof+"&session=<?= $session; ?> #getdata");
+  $("#GetValidPrice").load("./process/getvalidprice.php?name="+prof+"&session=<?= e($session); ?> #getdata");
 }  
 </script>
 </div>

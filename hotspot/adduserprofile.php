@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
@@ -29,6 +27,7 @@ if (!isset($_SESSION["mikhmon"])) {
   $getpool = $API->comm("/ip/pool/print");
 
   if (isset($_POST['name'])) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) { die('Invalid CSRF token.'); }
     $name = (preg_replace('/\s+/', '-',$_POST['name']));
     $sharedusers = ($_POST['sharedusers']);
     $ratelimit = ($_POST['ratelimit']);
@@ -138,8 +137,9 @@ if (!isset($_SESSION["mikhmon"])) {
   </div>
   <div class="card-body">
 <form autocomplete="off" method="post" action="">
+<?= csrf_field(); ?>
   <div>
-    <a class="btn bg-warning" href="./?hotspot=user-profiles&session=<?= $session; ?>"> <i class="fa fa-close btn-mrg"></i> <?= $_close ?></a>
+    <a class="btn bg-warning" href="./?hotspot=user-profiles&session=<?= e($session); ?>"> <i class="fa fa-close btn-mrg"></i> <?= $_close ?></a>
     <button type="submit" name="save" class="btn bg-primary btn-mrg" ><i class="fa fa-save btn-mrg"></i> <?= $_save ?></button>
   </div>
 <table class="table">
@@ -244,9 +244,9 @@ function remSpace() {
   var upName = document.getElementsByName("name")[0];
   var newUpName = upName.value.replace(/\s/g, "-");
   //alert("<?php if ($currency == in_array($currency, $cekindo['indo'])) {
-            echo "Nama Profile tidak boleh berisi spasi";
+            echo "Profile name must not contain spaces.";
           } else {
-            echo "Profile name can't containing white space!";
+            echo "Profile name must not contain spaces.";
           } ?>");
   upName.value = newUpName;
   upName.focus();

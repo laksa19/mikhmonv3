@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,10 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
-
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -229,18 +226,18 @@ $getquickprint = $API->comm("/system/script/print", array("?name" => "$quickprin
 if ($currency == in_array($currency, $cekindo['indo'])) {
   $pricebt = $currency . " " . number_format($price, 0, ",", ".");
   if (substr($getvalid, -1) == "d") {
-    $validity = substr($getvalid, 0, -1) . "Hari";
+    $validity = substr($getvalid, 0, -1) . "Day";
   } else if (substr($getvalid, -1) == "h") {
-    $validity = substr($getvalid, 0, -1) . "Jam";
+    $validity = substr($getvalid, 0, -1) . "Hour";
   }
   if (substr($utimelimit, -1) == "d" & strlen($utimelimit) > 3) {
-    $timelimit = ((substr($utimelimit, 0, -1) * 7) + substr($utimelimit, 2, 1)) . "Hari";
+    $timelimit = ((substr($utimelimit, 0, -1) * 7) + substr($utimelimit, 2, 1)) . "Day";
   } else if (substr($utimelimit, -1) == "d") {
-    $timelimit = substr($utimelimit, 0, -1) . "Hari";
+    $timelimit = substr($utimelimit, 0, -1) . "Day";
   } else if (substr($utimelimit, -1) == "h") {
-    $timelimit = substr($utimelimit, 0, -1) . "Jam";
+    $timelimit = substr($utimelimit, 0, -1) . "Hour";
   } else if (substr($utimelimit, -1) == "w") {
-    $timelimit = (substr($utimelimit, 0, -1) * 7) . "Hari";
+    $timelimit = (substr($utimelimit, 0, -1) * 7) . "Day";
   }
 
   } else {
@@ -259,8 +256,8 @@ if ($currency == in_array($currency, $cekindo['indo'])) {
 					sendToQuickPrinterChrome();
   			} else if (w > 800) {
 
-					window.open('./voucher/print.php?user=<?= $usermode ?>-<?= $uname ?>&qr=<?= $qr ?>&session=<?= $session ?>','_blank','width=310,height=450').print();
-					//window.location.href="./?hotspot-user=<?= $u[1] ?>&session=<?= $session ?>";
+					window.open('./voucher/print.php?user=<?= $usermode ?>-<?= $uname ?>&qr=<?= $qr ?>&session=<?= e($session) ?>','_blank','width=310,height=450').print();
+					//window.location.href="./?hotspot-user=<?= $u[1] ?>&session=<?= e($session) ?>";
   			}
     //sendToQuickPrinterChrome();
 });

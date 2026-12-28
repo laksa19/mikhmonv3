@@ -10,7 +10,7 @@
   <tbody>
 <!-- Logo Hotspotname -->
     <tr>
-      <td style="text-align: left; font-size: 14px; font-weight:bold; border-bottom: 1px black solid;"><img src="<?= $logo; ?>" alt="logo" style="height:30px;border:0;">  <?= $hotspotname; ?>  <span id="num"><?= " [$num]"; ?></span></td>
+      <td style="text-align: left; font-size: 14px; font-weight:bold; border-bottom: 1px black solid;"><img src="<?= $logo; ?>" alt="logo" style="height:30px;border:0;">  <?= e($hotspotname); ?>  <span id="num"><?= " [$num]"; ?></span></td>
     </tr>
 <!-- /  -->
     <tr>
@@ -24,10 +24,10 @@
 <!-- Username = Password    -->
 <?php if ($usermode == "vc") { ?>
         <tr>
-          <td font-size: 12px;>Kode Voucher</td>
+          <td font-size: 12px;>Voucher Code</td>
         </tr>
         <tr>
-          <td style="width:100%; border: 1px solid black; font-weight:bold; font-size:16px;"><?= $username; ?></td>
+          <td style="width:100%; border: 1px solid black; font-weight:bold; font-size:16px;"><?= e($username); ?></td>
         </tr>
 <!-- /  -->
 <!-- Username & Password  -->
@@ -39,7 +39,7 @@
           <td>Username</td>
         </tr>
         <tr>
-          <td style="border: 1px solid black; font-weight:bold;"><?= $username; ?></td>
+          <td style="border: 1px solid black; font-weight:bold;"><?= e($username); ?></td>
         </tr>
         <tr>
           <td>Password</td>
@@ -54,7 +54,7 @@
           <td >Password</td>
         </tr>
         <tr style="font-size: 14px;">
-          <td style="border: 1px solid black; font-weight:bold;"><?= $username; ?></td>
+          <td style="border: 1px solid black; font-weight:bold;"><?= e($username); ?></td>
           <td style="border: 1px solid black; font-weight:bold;"><?= $password; ?></td>
         </tr>
 <?php 

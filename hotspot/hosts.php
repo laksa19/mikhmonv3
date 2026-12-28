@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-session_start();
-// hide all error
-error_reporting(0);
 if (!isset($_SESSION["mikhmon"])) {
 	header("Location:../admin.php?id=login");
 } else {
@@ -66,9 +64,9 @@ if (!isset($_SESSION["mikhmon"])) {
 		echo "$counthosts items ";
 	};
 	?>&nbsp;
-		 | <a class="text-info" title="All" href="./?hotspot=hosts&session=<?= $session; ?>">&nbsp;&nbsp;All&nbsp;&nbsp;</a>
-		 | <a class="text-success" title="Authorized" href="./?hotspot=hosta&session=<?= $session; ?>">&nbsp;&nbsp;A&nbsp;&nbsp;</a>
-		 | <a class="text-primary" title="Bypassed" href="./?hotspot=hostp&session=<?= $session; ?>">&nbsp;&nbsp;P&nbsp;&nbsp;</a>
+		 | <a class="text-info" title="All" href="./?hotspot=hosts&session=<?= e($session); ?>">&nbsp;&nbsp;All&nbsp;&nbsp;</a>
+		 | <a class="text-success" title="Authorized" href="./?hotspot=hosta&session=<?= e($session); ?>">&nbsp;&nbsp;A&nbsp;&nbsp;</a>
+		 | <a class="text-primary" title="Bypassed" href="./?hotspot=hostp&session=<?= e($session); ?>">&nbsp;&nbsp;P&nbsp;&nbsp;</a>
 		 | &nbsp;&nbsp;<i onclick="location.reload();" class="fa fa-refresh pointer " title="Reload data"></i>
     </h3>
 </div>
@@ -101,7 +99,7 @@ for ($i = 0; $i < $TotalReg; $i++) {
 	$server = $hosts['server'];
 	$commt = $hosts['comment'];
 
-	$uriprocess = "'./?remove-host=" . $id . "&session=" . $session . "'";
+	$uriprocess = "'./?remove-host=" . $id . "&" . csrf_query() . "&session=" . $session . "'";
 
 	echo "<tr>";
 	echo "<td style='text-align:center;'><span class='pointer'  title='Remove " . $maca . "' onclick=loadpage(".$uriprocess.")><i class='fa fa-minus-square text-danger'></i></span></td>";

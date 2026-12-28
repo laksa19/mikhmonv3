@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,9 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-// hide all error
-error_reporting(0);
 ob_start("ob_gzhandler");
 
 $session = $_GET['session'];
@@ -40,7 +38,7 @@ $cekindo['indo'] = array('RP', 'Rp', 'rp', 'IDR', 'idr', 'RP.', 'Rp.', 'rp.', 'I
 $API = new RouterosAPI();
 $API->debug = false;
 if ($currency == in_array($currency, $cekindo['indo'])) {
-	$title = array("Status Voucher", "User/Kode Voucher", "Paket", "Lama Terhubung", "Pemakaian Data", "Sisa Data", "Masa Aktif", "Dari", "Sampai", "tidak terdaftar.", "sudah kadaluarsa.", "Tanggal", "Cek Status", " Hari", " Jam", "Aktif", "Expired");
+	$title = array("Voucher Status", "User/Voucher Code", "Profile", "Uptime", "Data Usage", "Data Remaining", "Validity", "Start", "End", "not registered.", "expired.", "Date", "Check Status", " Day", " Hour", "Active", "Expired");
 } else {
 	$title = array("Voucher Status", "User/Voucher Code", "Profile", "Uptime", "Data Usage", "Data Remaining", "Validity", "Start", "End", "not registered.", "expired.", "Date", "Check Status", " Day", " Hour", "Active", "Expired");
 }
@@ -71,9 +69,10 @@ function goBack() {
 </head>
 <body >
 <div class="login-box" style="padding-top: 10px;">
-<h3 class="text-center">Status Voucher<br><?= $hotspotname; ?></h3>
+<h3 class="text-center">Status Voucher<br><?= e($hotspotname); ?></h3>
 <p class="text-center" id="date1"><?= $title[11] . " : " . date("d-m-Y") . "<br>"; ?></p>
 <form autocomplete="off"class="form" method="post" action="">
+<?= csrf_field(); ?>
 	<div class="input-group">
         <div class="input-group-7">
 			<input type="text" class="group-item group-item-l" name="nama" placeholder="<?= $title[1]; ?>" autofocus required="1" />
@@ -85,6 +84,9 @@ function goBack() {
 </form>
 <?php
 if (isset($_POST['nama'])) {
+	if (!csrf_verify($_POST['_csrf'] ?? null)) {
+		die('Invalid CSRF token.');
+	}
 	$name = ($_POST['nama']);
 	if ($API->connect($iphost, $userhost, decrypt($passwdhost))) {
 		$getuser = $API->comm("/ip/hotspot/user/print", array("?name" => "$name"));

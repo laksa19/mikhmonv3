@@ -1,4 +1,5 @@
-<?php
+<?php if (!defined('MIKHMON_ROOT')) { require_once __DIR__ . '/../bootstrap.php'; }
+
 /*
  *  Copyright (C) 2018 Laksamadi Guko.
  *
@@ -15,10 +16,6 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-// hide all error
-error_reporting(0);
-
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
@@ -192,20 +189,20 @@ include('./include/quickbt.php');
 if ($currency == in_array($currency, $cekindo['indo'])) {
   $pricebt = $currency . " " . number_format((float)$btprice, 0, ",", ".");
   if (substr($getvalid, -1) == "d") {
-    $validity = substr($getvalid, 0, -1) . "Hari";
+    $validity = substr($getvalid, 0, -1) . "Day";
   } else if (substr($getvalid, -1) == "h") {
-    $validity = substr($getvalid, 0, -1) . "Jam";
+    $validity = substr($getvalid, 0, -1) . "Hour";
   } else if (substr($getvalid, -1) == "m") {
-    $validity = substr($getvalid, 0, -1) . "Menit";
+    $validity = substr($getvalid, 0, -1) . "Minute";
   }
   if (substr($utimelimit, -1) == "d" & strlen($utimelimit) > 3) {
-    $timelimit = ((substr($utimelimit, 0, -1) * 7) + substr($utimelimit, 2, 1)) . "Hari";
+    $timelimit = ((substr($utimelimit, 0, -1) * 7) + substr($utimelimit, 2, 1)) . "Day";
   } else if (substr($utimelimit, -1) == "d") {
-    $timelimit = substr($utimelimit, 0, -1) . "Hari";
+    $timelimit = substr($utimelimit, 0, -1) . "Day";
   } else if (substr($utimelimit, -1) == "h") {
-    $timelimit = substr($utimelimit, 0, -1) . "Jam";
+    $timelimit = substr($utimelimit, 0, -1) . "Hour";
   } else if (substr($utimelimit, -1) == "w") {
-    $timelimit = (substr($utimelimit, 0, -1) * 7) . "Hari";
+    $timelimit = (substr($utimelimit, 0, -1) * 7) . "Day";
   }
   } else {
     $pricebt = $currency . " " . number_format((float)$btprice);
@@ -215,6 +212,7 @@ if ($currency == in_array($currency, $cekindo['indo'])) {
 
 
   if (isset($_POST['name'])) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) { die('Invalid CSRF token.'); }
     $server = ($_POST['server']);
     $name = ($_POST['name']);
     $password = ($_POST['pass']);
@@ -287,6 +285,7 @@ include('./voucher/printbt.php');
 </div>
 <div class="card-body">
 <form autocomplete="new-password" method="post" action="">
+<?= csrf_field(); ?>
   <div>
     <?php if ($_SESSION['ubp'] != "") {
       echo "    <a class='btn bg-warning' href='./?hotspot=users&profile=" . $_SESSION['ubp'] . "&session=" . $session . "'><i class='fa fa-close'></i> ".$_close."</a>";
@@ -304,11 +303,11 @@ include('./voucher/printbt.php');
     }
     ?>
     <button type="submit" name="save" class="btn bg-primary" > <i class="fa fa-save"></i> <?= $_save ?></button>
-    <div class="btn bg-danger"  onclick="if(confirm('Are you sure to delete username (<?= $uname; ?>)?')){loadpage('./?remove-hotspot-user=<?= $uid; ?>&session=<?= $session; ?>')}else{}" title='Remove <?= $uname; ?>'><i class='fa fa-minus-square'></i> <?= $_remove ?></div>
-    <a class="btn bg-secondary"  title="Print" href="javascript:window.open('./voucher/print.php?user=<?= $usermode . "-" . $uname; ?>&qr=no&session=<?= $session; ?>','_blank','width=310,height=450').print();"> <i class="fa fa-print"></i> <?= $_print ?></a>
-    <a class="btn bg-info"  title="Print QR" href="javascript:window.open('./voucher/print.php?user=<?= $usermode . "-" . $uname; ?>&qr=yes&session=<?= $session; ?>','_blank','width=310,height=450').print();"> <i class="fa fa-qrcode"></i> <?= $_print_qr ?></a>
+    <div class="btn bg-danger"  onclick="if(confirm('Are you sure to delete username (<?= $uname; ?>)?')){loadpage('./?remove-hotspot-user=<?= e($uid); ?>&<?= csrf_query(); ?>&session=<?= e($session); ?>')}else{}" title='Remove <?= $uname; ?>'><i class='fa fa-minus-square'></i> <?= $_remove ?></div>
+    <a class="btn bg-secondary"  title="Print" href="javascript:window.open('./voucher/print.php?user=<?= $usermode . "-" . $uname; ?>&qr=no&session=<?= e($session); ?>','_blank','width=310,height=450').print();"> <i class="fa fa-print"></i> <?= $_print ?></a>
+    <a class="btn bg-info"  title="Print QR" href="javascript:window.open('./voucher/print.php?user=<?= $usermode . "-" . $uname; ?>&qr=yes&session=<?= e($session); ?>','_blank','width=310,height=450').print();"> <i class="fa fa-qrcode"></i> <?= $_print_qr ?></a>
     <?php if ($utimelimit == "1s") {
-      echo '<a class="btn bg-info"  href="./?reset-hotspot-user=' . $uid . '&session=' . $session . '"> <i class="fa fa-retweet"></i> Reset</a>';
+      echo '<a class="btn bg-info"  href="./?reset-hotspot-user=' . $uid . '&' . csrf_query() . '&session=' . $session . '"> <i class="fa fa-retweet"></i> Reset</a>';
     } ?>
     <a id="shareWA" class="btn bg-green" title="Share WhatsApp" href="whatsapp://send?text=<?= $shareWA; ?>"> <i class="fa fa-whatsapp"></i> <?= $_share ?></a>
     <!--<div id="shareWA" class="btn bg-blue printBT" title="Print Bluetooth"><i class="fa fa-bluetooth"></i> <?= $_print ?> BT</div>-->
